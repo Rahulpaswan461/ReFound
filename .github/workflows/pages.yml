@@ -1,10 +1,17 @@
-# Publishes only the site/ folder (the privacy policy) to GitHub Pages.
-name: Publish privacy policy
+# Publishes the website to GitHub Pages: the landing page (built from landing/)
+# at the root, plus everything in site/ (the privacy policy at /privacy/).
+name: Publish website
 
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths:
+      - 'landing/**'
+      - 'site/**'
+      - 'src/shared/links.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,9 +31,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run site:build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: landing/dist
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -2,7 +2,7 @@
 
 ## Updating to 0.2.0 (ReFound is already live)
 
-0. Set up the early-list Google Form (`docs/waitlist-form.md`), fill in the form link, source field and store link in `src/shared/links.ts` and `site/index.html`, then run `npm run package` and copy `release/refound-0.2.0.zip` here. Until the links are filled in, the early-list prompts stay hidden.
+0. Set up the early-list Google Form (`docs/waitlist-form.md`), fill in the form link, source field and store link in `src/shared/links.ts` (the extension and the website both read it), then run `npm run package` and copy `release/refound-0.2.0.zip` here. Until the links are filled in, the early-list prompts stay hidden.
 1. Push the repository so the updated privacy policy goes live, then open https://rahulpaswan461.github.io/ReFound/privacy/ and check it mentions "ReFound – Done".
 2. In the developer dashboard, open ReFound → **Package** → **Upload new package**, and choose `refound-0.2.0.zip`.
 3. **Store Listing**: paste the new "Detailed description" from `listing.md`, delete the old screenshots and upload the five in `screenshots/`.
@@ -23,7 +23,7 @@ Everything to upload is in this folder.
 
 ## Before you start
 
-1. The privacy policy is published from the repository's `site/` folder by `.github/workflows/pages.yml`, at https://rahulpaswan461.github.io/ReFound/privacy/. After changing `docs/PRIVACY.md`, copy the change into `site/privacy/index.html` and push. Open the link in a private window to check it loads.
+1. The website is published by `.github/workflows/pages.yml`: it builds the landing page from `landing/` and adds the `site/` folder (the privacy policy), at https://rahulpaswan461.github.io/ReFound/privacy/. After changing `docs/PRIVACY.md`, copy the change into `site/privacy/index.html` and push. Open the link in a private window to check it loads.
 2. Search "ReFound" in the Chrome Web Store to confirm the name is still free.
 
 ## Publish

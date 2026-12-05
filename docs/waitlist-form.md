@@ -40,10 +40,7 @@ Responses tab → **Link to Sheets** → Create a new spreadsheet. Every sign-up
    - **Form address:** everything before `?`, ending in `/viewform`.
    - **Source field:** the `entry.<number>` part.
 
-They go in two places, with the same values:
-
-- `src/shared/links.ts`: `WAITLIST_FORM` and `WAITLIST_SOURCE_FIELD`, plus `STORE_URL` (your Chrome Web Store page).
-- `site/index.html`: the three matching lines at the bottom of the page.
+They go in `src/shared/links.ts`: `WAITLIST_FORM` and `WAITLIST_SOURCE_FIELD`, plus `STORE_URL` (your Chrome Web Store page). The extension and the website (`landing/`) both read them.
 
 Until they're filled in, every early-list prompt stays hidden, so nothing broken can ship.
 

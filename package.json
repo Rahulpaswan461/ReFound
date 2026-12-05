@@ -11,7 +11,8 @@
     "package": "npm run build && rm -rf release && mkdir release && cd dist && zip -qr ../release/refound-$npm_package_version.zip .",
     "store:screens": "npm run build && node scripts/screens.mjs store/screenshots 1280x800",
     "landing:dev": "vite --config landing/vite.config.ts",
-    "landing:build": "vite build --config landing/vite.config.ts"
+    "landing:build": "vite build --config landing/vite.config.ts",
+    "site:build": "npm run landing:build && cp -R site/. landing/dist/"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

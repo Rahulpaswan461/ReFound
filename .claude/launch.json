@@ -4,14 +4,35 @@
     {
       "name": "landing",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "landing:dev"],
+      "runtimeArgs": [
+        "run",
+        "landing:dev"
+      ],
       "port": 5180
     },
     {
       "name": "gym-previews",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "4321", "--directory", "/Users/rahulpaswan/Desktop/Projects/gym"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4321",
+        "--directory",
+        "/Users/rahulpaswan/Desktop/Projects/gym"
+      ],
       "port": 4321
+    },
+    {
+      "name": "site-build",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5181",
+        "--directory",
+        "landing/dist"
+      ],
+      "port": 5181
     }
   ]
 }
