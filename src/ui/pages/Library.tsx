@@ -1,8 +1,9 @@
 import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ChevronRight, Clock, Eye, Folder, FolderOpen, Inbox, LayoutGrid, List, Search, Sparkles, Undo2, X,
+  CheckCheck, ChevronRight, Clock, Eye, Folder, FolderOpen, FolderOutput, Inbox, LayoutGrid, List, Search, Sparkles, Undo2, X,
 } from 'lucide-react';
-import { dismiss, openBookmark, restore, snooze, undoDismiss } from '../../core/actions';
+import { dismiss, openBookmark, putBack, restore, snooze, undoDismiss } from '../../core/actions';
+import { moveBack } from '../../core/done';
 import { buildCandidates, isEligible, statusOf } from '../../recommend/select';
 import { ageInDays, savedAgo } from '../../shared/time';
 import type { BookmarkRow, FolderNode, HistoryRow } from '../../shared/types';
@@ -12,7 +13,7 @@ import { displayDomain, isRecommendable } from '../../sync/normalize';
 import { SnoozeMenu } from '../components/SnoozeMenu';
 import { announce, faviconUrl, subscribe, useSettings, useToast } from '../useApp';
 
-type StatusFilter = 'all' | 'eligible' | 'opened' | 'snoozed' | 'dismissed';
+type StatusFilter = 'all' | 'eligible' | 'opened' | 'snoozed' | 'dismissed' | 'done';
 type Sort = 'newest' | 'oldest' | 'title' | 'lastShown';
 type Layout = 'list' | 'grid';
 
@@ -22,6 +23,7 @@ const VIEWS: { id: StatusFilter; label: string; Icon: typeof Inbox }[] = [
   { id: 'opened', label: 'Opened', Icon: Eye },
   { id: 'snoozed', label: 'Snoozed', Icon: Clock },
   { id: 'dismissed', label: 'Dismissed', Icon: X },
+  { id: 'done', label: 'Done', Icon: CheckCheck },
 ];
 
 const PAGE = 100;
@@ -159,17 +161,23 @@ export function Library({ initialQuery }: { initialQuery: string }) {
   const historyByKey = useMemo(() => new Map(histories.map((h) => [h.urlKey, h])), [histories]);
 
   const eligibleKeys = useMemo(() => {
-    const opts = { now, excludedFolderIds: settings.excludedFolderIds };
+    const opts = { now, excludedFolderIds: settings.excludedFolderIds, doneFolderId: settings.doneFolderId };
     return new Set(buildCandidates(rows ?? [], histories).filter((c) => isEligible(c, opts)).map((c) => c.urlKey));
-  }, [rows, histories, settings.excludedFolderIds]);
+  }, [rows, histories, settings.excludedFolderIds, settings.doneFolderId]);
+
+  const isDone = useCallback(
+    (r: BookmarkRow) => !!settings.doneFolderId && r.ancestorIds.includes(settings.doneFolderId),
+    [settings.doneFolderId],
+  );
 
   const inView = useCallback((r: BookmarkRow, view: StatusFilter) => {
     if (view === 'all') return true;
+    if (view === 'done') return isDone(r);
     if (view === 'eligible') return eligibleKeys.has(r.urlKey);
     const h = historyByKey.get(r.urlKey);
     if (view === 'opened') return !!h?.openedCount;
     return statusOf(h, now) === view;
-  }, [eligibleKeys, historyByKey]);
+  }, [eligibleKeys, historyByKey, isDone]);
 
   const counts = useMemo(() => {
     const views = new Map<StatusFilter, number>();
@@ -229,9 +237,26 @@ export function Library({ initialQuery }: { initialQuery: string }) {
   };
 
   const remind = async (r: BookmarkRow, until: number) => {
-    await snooze(r.urlKey, until);
+    const previous = await snooze(r.urlKey, until);
     announce();
-    toast({ text: `We'll remind you on ${new Date(until).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.` });
+    toast({
+      text: `We'll remind you on ${new Date(until).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}.`,
+      undo: async () => {
+        await putBack(r.urlKey, previous, 'snoozed');
+        announce();
+      },
+    });
+  };
+
+  const unfinish = async (r: BookmarkRow) => {
+    try {
+      await moveBack(r.urlKey);
+      announce();
+      toast({ text: 'Moved back. It can come back in your picks.' });
+    } catch (error) {
+      console.warn('ReFound: could not move bookmark', error);
+      toast({ text: "Couldn't move that bookmark. Try again." });
+    }
   };
 
   const drop = async (r: BookmarkRow) => {
@@ -255,6 +280,7 @@ export function Library({ initialQuery }: { initialQuery: string }) {
   const badge = (r: BookmarkRow): ReactNode => {
     const h = historyByKey.get(r.urlKey);
     const state = statusOf(h, now);
+    if (isDone(r)) return <span className="badge">Done</span>;
     if (state === 'snoozed') {
       return <span className="badge">Until {new Date(h!.snoozedUntil!).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>;
     }
@@ -264,6 +290,13 @@ export function Library({ initialQuery }: { initialQuery: string }) {
   };
 
   const actions = (r: BookmarkRow) => {
+    if (isDone(r)) {
+      return (
+        <button type="button" className="icon-button" aria-label="Move back" title="Move back" onClick={() => unfinish(r)}>
+          <FolderOutput size={16} aria-hidden="true" />
+        </button>
+      );
+    }
     if (statusOf(historyByKey.get(r.urlKey), now) === 'dismissed') {
       return (
         <button type="button" className="icon-button" aria-label="Restore" title="Restore" onClick={() => bringBack(r)}>

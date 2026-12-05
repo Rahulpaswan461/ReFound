@@ -2,8 +2,221 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="refresh" content="0; url=privacy/">
-<title>ReFound</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReFound — bring back the bookmarks you forgot</title>
+<meta name="description" content="ReFound is a free Chrome extension that brings a few forgotten bookmarks back on your new tab each day. No account, nothing leaves your device.">
+<meta property="og:title" content="ReFound — bring back the bookmarks you forgot">
+<meta property="og:description" content="A few forgotten bookmarks back on your new tab each day. Free, private, quiet.">
+<meta property="og:image" content="assets/today.png">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d1320;
+    --panel: rgb(20 27 42 / .78);
+    --line: rgb(255 255 255 / .1);
+    --text: #f6f3ec;
+    --soft: rgb(246 243 236 / .74);
+    --gold: #f0c778;
+    --gold-ink: #2a2110;
+    --display: 'Instrument Serif', Georgia, serif;
+    --body: 'DM Sans', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--text); font: 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+
+  .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 14px; font-weight: 600; font-size: 15.5px; text-decoration: none; white-space: nowrap; transition: background .15s, transform .15s; }
+  .button:active { transform: translateY(1px); }
+  .button.gold { background: var(--gold); color: var(--gold-ink); }
+  .button.gold:hover { background: #f7d596; }
+  .button.quiet { border: 1px solid rgb(255 255 255 / .24); color: var(--text); }
+  .button.quiet:hover { background: rgb(255 255 255 / .08); }
+  .button.small { min-height: 38px; padding: 0 14px; border-radius: 11px; font-size: 14px; }
+  .button[hidden] { display: none; }
+
+  /* Hero: the same wallpaper and glass a ReFound new tab has. */
+  .hero { position: relative; overflow: hidden; padding-bottom: 72px; background: linear-gradient(180deg, rgb(8 12 22 / .35), rgb(13 19 32) 92%), url(assets/hero.webp) center 30% / cover; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 400 27px/1 var(--display); text-decoration: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  header nav { display: flex; align-items: center; gap: 6px; }
+  header nav a:not(.button) { padding: 8px 12px; border-radius: 10px; color: var(--soft); font-size: 15px; text-decoration: none; }
+  header nav a:not(.button):hover { color: var(--text); }
+
+  .intro { max-width: 760px; margin: 64px auto 0; text-align: center; }
+  .eyebrow { display: inline-block; margin-bottom: 18px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgb(255 255 255 / .06); color: var(--soft); font-size: 13.5px; font-weight: 500; backdrop-filter: blur(12px); }
+  .intro h1 { font: 400 clamp(46px, 7vw, 80px)/1.02 var(--display); letter-spacing: -.015em; text-shadow: 0 2px 24px rgb(0 0 0 / .3); }
+  .intro p { max-width: 560px; margin: 20px auto 0; color: var(--soft); font-size: 18.5px; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+  .note { margin-top: 14px; color: var(--soft); font-size: 14px; }
+
+  .shot { margin: 56px auto 0; max-width: 1000px; padding: 10px; border: 1px solid var(--line); border-radius: 22px; background: rgb(255 255 255 / .05); box-shadow: 0 40px 90px rgb(0 0 0 / .45); }
+  .shot img { border-radius: 14px; }
+
+  section { padding: 88px 0; }
+  .section-head { max-width: 640px; margin-bottom: 40px; }
+  .section-head h2 { font: 400 clamp(36px, 4.6vw, 52px)/1.08 var(--display); }
+  .section-head p { margin-top: 12px; color: var(--soft); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .feature { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+  .feature .num { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 10px; background: rgb(240 199 120 / .14); color: var(--gold); font-weight: 600; font-size: 14px; }
+  .feature h3 { font: 400 26px/1.15 var(--display); }
+  .feature p { margin-top: 8px; color: var(--soft); font-size: 15.5px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
+  .split ul { margin: 22px 0 0; padding: 0; list-style: none; }
+  .split li { position: relative; padding: 10px 0 10px 28px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15.5px; }
+  .split li::before { content: ''; position: absolute; left: 4px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .split li strong { color: var(--text); font-weight: 600; }
+  .split .shot { margin: 0; }
+
+  /* Coming next: an invitation, not a sales pitch. */
+  .next { position: relative; overflow: hidden; padding: 52px; border: 1px solid var(--line); border-radius: 28px; background: radial-gradient(120% 140% at 100% 0%, rgb(240 199 120 / .16), transparent 55%), var(--panel); }
+  .next .eyebrow { margin-bottom: 14px; color: var(--gold); }
+  .next h2 { max-width: 640px; font: 400 clamp(36px, 4.6vw, 54px)/1.06 var(--display); }
+  .next p { max-width: 600px; margin-top: 14px; color: var(--soft); }
+  .next .actions { justify-content: flex-start; }
+  .next .note { margin-top: 12px; }
+  .platforms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .platforms span { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--soft); font-size: 14px; }
+
+  footer { padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { text-decoration: none; }
+  footer a:hover { color: var(--text); }
+
+  @media (max-width: 860px) {
+    .features, .split { grid-template-columns: 1fr; }
+    .split { gap: 28px; }
+    .next { padding: 32px 24px; }
+    section { padding: 64px 0; }
+    header nav a:not(.button) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
 </head>
-<body><p><a href="privacy/">ReFound privacy policy</a></p></body>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="assets/logo.png" alt="" width="34" height="34">ReFound</a>
+      <nav>
+        <a href="#how">How it works</a>
+        <a href="privacy/">Privacy</a>
+        <a class="button gold small" data-store href="#">Add to Chrome</a>
+      </nav>
+    </header>
+
+    <div class="intro">
+      <span class="eyebrow">Free Chrome extension</span>
+      <h1>Bring back what you saved and forgot.</h1>
+      <p>Every new tab quietly brings back a few of your forgotten bookmarks. Read one, keep it for later, or let it go. No account, and nothing leaves your device.</p>
+      <div class="actions">
+        <a class="button gold" data-store href="#">Add to Chrome — it's free</a>
+        <a class="button quiet" href="#how">See how it works</a>
+      </div>
+    </div>
+
+    <div class="shot"><img src="assets/today.png" alt="A ReFound new tab with a forgotten bookmark to revisit" width="1280" height="800"></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>A calmer way to get back to your saves.</h2>
+      <p>Keep bookmarking the way you always have. ReFound does the remembering.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <span class="num">1</span>
+        <h3>A few picks a day</h3>
+        <p>Bookmarks you saved and haven't seen in a while come back on your new tab. Never a to-do list.</p>
+      </div>
+      <div class="feature">
+        <span class="num">2</span>
+        <h3>Finish what you saved</h3>
+        <p>After reading, keep it for later or mark it done. Done bookmarks move to their own folder, never deleted.</p>
+      </div>
+      <div class="feature">
+        <span class="num">3</span>
+        <h3>Private by design</h3>
+        <p>No account, no server, no tracking. Your bookmarks and history stay on your computer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div>
+      <div class="section-head">
+        <h2>Feels like Chrome, only better.</h2>
+        <p>Search the web and your bookmarks from one box, browse your whole library, and pick a background you love.</p>
+      </div>
+      <ul>
+        <li><strong>Show me another</strong> on days you have time</li>
+        <li><strong>Picks from one folder</strong> when you're in the mood for one topic</li>
+        <li><strong>Your oldest forgotten save</strong>, once a week</li>
+        <li><strong>Keyboard shortcuts</strong> for everything</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="assets/library.png" alt="The ReFound library with folders and saved pages" width="1280" height="800" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <div class="next">
+      <span class="eyebrow">Coming next</span>
+      <h2>Your X and Instagram saves, back on your new tab too.</h2>
+      <p>For most of us, the best things we save now live on X and Instagram, and we rarely see them again. ReFound may soon bring those back the same quiet way. Join the early list to hear first and help shape it.</p>
+      <div class="platforms"><span>X</span><span>Instagram</span><span>LinkedIn</span><span>YouTube</span></div>
+      <div class="actions">
+        <a class="button gold" data-waitlist href="#" target="_blank" rel="noopener noreferrer">Join the early list</a>
+      </div>
+      <p class="note">Just your email and a few quick questions. We'll only write to you about this.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 ReFound</span>
+    <span><a href="privacy/">Privacy policy</a></span>
+  </div>
+</footer>
+
+<script>
+  // Fill these in (same values as src/shared/links.ts). Buttons with no link stay hidden.
+  const STORE_URL = 'https://chromewebstore.google.com/detail/hleeibidjedcneeafgjpgdbeifcfeool';
+  const WAITLIST_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScRqdAWYbNxdMLhR4d0uWRw2g_wO690AM2C7nYhjltC02e9BA/viewform';
+  const WAITLIST_SOURCE_FIELD = 'entry.1658555742';
+
+  // ?ref=x or ?ref=linkedin on a shared link tags sign-ups with where they came from.
+  const ref = new URLSearchParams(location.search).get('ref');
+  const source = ['x', 'linkedin'].includes(ref) ? ref : 'site';
+
+  for (const a of document.querySelectorAll('[data-store]')) {
+    if (STORE_URL) a.href = STORE_URL; else a.hidden = true;
+  }
+  for (const a of document.querySelectorAll('[data-waitlist]')) {
+    if (!WAITLIST_FORM) { a.closest('#next').hidden = true; continue; }
+    const url = new URL(WAITLIST_FORM);
+    if (WAITLIST_SOURCE_FIELD) {
+      url.searchParams.set('usp', 'pp_url');
+      url.searchParams.set(WAITLIST_SOURCE_FIELD, source);
+    }
+    a.href = url;
+  }
+</script>
+</body>
 </html>

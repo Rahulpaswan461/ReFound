@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { type BrowserContext, chromium, expect, type Page, test } from '@playwright/test';
+import { WAITLIST_FORM } from '../src/shared/links';
 
 const dist = resolve('dist');
 const DAY = 86_400_000;
@@ -197,7 +198,8 @@ test('acting on every pick shows done for today', async () => {
   const page = await finishSetup();
   for (let left = 3; left > 0; left--) {
     await page.locator('.pick').getByRole('button', { name: 'Dismiss' }).click();
-    await expect(picks(page)).toHaveCount(left - 1);
+    // A single pick has no pager, so no dots.
+    await expect(picks(page)).toHaveCount(left - 1 === 1 ? 0 : left - 1);
   }
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
 });
@@ -560,4 +562,204 @@ test('a copy installed before the rename keeps its history and preferences', asy
   }));
   expect(leftovers.databases).not.toContain('recall');
   expect(leftovers.keys).toEqual([]);
+});
+
+test.describe('0.2: finishing what you rediscover', () => {
+  const doneFolder = (page: Page) =>
+    page.evaluate(async () => {
+      const [found] = await chrome.bookmarks.search({ title: 'ReFound – Done' });
+      return found ? (await chrome.bookmarks.getChildren(found.id)).map((b) => b.title) : null;
+    });
+  const parentTitleOf = (page: Page, title: string) =>
+    page.evaluate(async (name) => {
+      const [node] = await chrome.bookmarks.search({ title: name });
+      const [parent] = await chrome.bookmarks.get(node.parentId!);
+      return parent.title;
+    }, title);
+
+  async function readFirst(): Promise<{ page: Page; title: string }> {
+    const first = await finishSetup();
+    const [title] = await cardTitles(first);
+    await first.locator('.pick').getByRole('button', { name: 'Read now' }).click();
+    await expect(first).toHaveURL(new RegExp(`^${origin}/`));
+    const page = await openTab();
+    await expect(page.locator('.follow-up')).toContainText(title);
+    return { page, title };
+  }
+
+  test('done moves the bookmark into ReFound – Done, and undo and move back work', async () => {
+    const { page, title } = await readFirst();
+    const home = await parentTitleOf(page, title);
+    await page.getByRole('button', { name: 'Done with it' }).click();
+    await expect(page.locator('.toast')).toContainText('Moved to ReFound – Done');
+    await expect(page.locator('.follow-up')).toHaveCount(0);
+    expect(await doneFolder(page)).toEqual([title]);
+
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => parentTitleOf(page, title)).toBe(home);
+    await expect(page.locator('.follow-up')).toContainText(title);
+
+    await page.getByRole('button', { name: 'Done with it' }).click();
+    await expect.poll(() => doneFolder(page)).toEqual([title]);
+    await page.goto(`chrome-extension://${extensionId}/newtab.html#/library`);
+    await showView(page, /^Done/);
+    const row = page.locator('.items .item');
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(title);
+    await row.getByRole('button', { name: 'Move back' }).click();
+    await expect(row).toHaveCount(0);
+    await expect.poll(() => parentTitleOf(page, title)).toBe(home);
+  });
+
+  test('keep for later answers the follow-up, from the keyboard too', async () => {
+    const { page } = await readFirst();
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press('k');
+    await expect(page.locator('.toast')).toContainText('three weeks');
+    await expect(page.locator('.follow-up')).toHaveCount(0);
+    const again = await openTab();
+    await expect(again.locator('.pick')).toBeVisible();
+    await expect(again.locator('.follow-up')).toHaveCount(0);
+  });
+
+  test('show me another and picks from one folder', async () => {
+    const page = await finishSetup();
+    await expect(picks(page)).toHaveCount(3);
+
+    await page.getByRole('button', { name: /Picks from: All folders/ }).click();
+    await page.getByRole('menuitemradio', { name: 'Daily sites' }).click();
+    await expect(page.locator('.pick-body h2')).toContainText('Very old daily site');
+    await expect(page.locator('.pick-pager')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Picks from: Daily sites/ })).toBeVisible();
+    await page.getByRole('button', { name: /Show me another/ }).click();
+    await expect(page.locator('.more-link.is-done')).toHaveText("That's everything for today.");
+
+    await page.getByRole('button', { name: /Picks from: Daily sites/ }).click();
+    await page.getByRole('menuitemradio', { name: 'All folders' }).click();
+    await expect(picks(page)).toHaveCount(3);
+    await page.getByRole('button', { name: /Show me another/ }).click();
+    await expect(picks(page)).toHaveCount(4);
+    await expect(page.locator('.pick-dots button').last()).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('extra picks stop at three, and the card stays tidy', async () => {
+    profile && (await context.close());
+    rmSync(profile, { recursive: true, force: true });
+    profile = mkdtempSync(join(tmpdir(), 'refound-e2e-'));
+    seedBookmarks(profile, 40);
+    await launch();
+    const page = await finishSetup();
+    for (let n = 4; n <= 6; n++) {
+      await page.getByRole('button', { name: /Show me another/ }).click();
+      await expect(picks(page)).toHaveCount(n);
+      await expect(page.locator('.pick-pager span')).toHaveText(`${n} of ${n}`);
+      await expect(page.locator('.pick-tag')).toContainText('Extra');
+    }
+    await expect(page.locator('.more-link.is-done')).toHaveText("That's plenty for today. New picks tomorrow.");
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press('n');
+    await expect(picks(page)).toHaveCount(6);
+
+    // The pager sits with the actions, clear of the folder button.
+    const chip = await page.locator('.folder-chip').boundingBox();
+    const pager = await page.locator('.pick-pager').boundingBox();
+    expect(pager!.y).toBeGreaterThan(chip!.y + chip!.height);
+
+    const again = await openTab();
+    await expect(again.locator('.more-link.is-done')).toHaveText("That's plenty for today. New picks tomorrow.");
+  });
+
+  test('on a phone the pick buttons share one row', async () => {
+    const page = await finishSetup();
+    await page.setViewportSize({ width: 390, height: 780 });
+    const tops = await page.locator('.pick-actions > button').evaluateAll((items) =>
+      items.map((b) => Math.round(b.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
+  });
+
+  test('keyboard shortcuts work, but not while typing', async () => {
+    const page = await finishSetup();
+    await searchBox(page).fill('x');
+    await page.keyboard.press('x');
+    await expect(picks(page)).toHaveCount(3);
+    await searchBox(page).fill('');
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+
+    await page.keyboard.press('x');
+    await expect(picks(page)).toHaveCount(2);
+    await page.keyboard.press('n');
+    await expect(picks(page)).toHaveCount(3);
+    await page.keyboard.press('?');
+    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toHaveCount(0);
+    await page.keyboard.press('s');
+    await expect(page.getByRole('button', { name: 'Tomorrow' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('o');
+    await expect(page).toHaveURL(new RegExp(`^${origin}/`));
+  });
+
+  test('the weekly line reports last week and stays closed once closed', async () => {
+    const page = await finishSetup();
+    const lastWeek = new Date(Date.now() - 7 * DAY);
+    const day = `${lastWeek.getFullYear()}-${String(lastWeek.getMonth() + 1).padStart(2, '0')}-${String(lastWeek.getDate()).padStart(2, '0')}`;
+    await page.evaluate(async ({ day, urlKey }) => {
+      const db = await new Promise<IDBDatabase>((done, fail) => {
+        const req = indexedDB.open('refound');
+        req.onsuccess = () => done(req.result);
+        req.onerror = () => fail(req.error);
+      });
+      await new Promise((done) => {
+        const tx = db.transaction('daily', 'readwrite');
+        tx.objectStore('daily').put({ day, slots: [{ urlKey, status: 'opened', fallback: false }] });
+        tx.oncomplete = done;
+      });
+      db.close();
+    }, { day, urlKey: `${origin}/12` });
+
+    await page.reload();
+    const line = page.locator('.recap');
+    await expect(line).toHaveText('Last week you revisited 1 save.');
+    const [recapBg, pickBg] = await Promise.all([
+      line.evaluate((e) => getComputedStyle(e).backgroundColor),
+      page.locator('.pick').evaluate((e) => getComputedStyle(e).backgroundColor),
+    ]);
+    expect(recapBg).toBe(pickBg);
+    await line.getByRole('button', { name: 'Hide until next week' }).click();
+    await expect(line).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.pick')).toBeVisible();
+    await expect(page.locator('.recap')).toHaveCount(0);
+  });
+});
+
+test.describe('early list', () => {
+  test.skip(!WAITLIST_FORM, 'No form link set yet, so every early-list prompt is hidden.');
+
+  test('the new-tab line opens the form tagged as extension, then never comes back', async () => {
+    const page = await finishSetup();
+    const line = page.locator('.waitlist-line');
+    await expect(line).toContainText('Coming soon: your X and Instagram saves, here too.');
+    const link = line.getByRole('link', { name: /Join the early list/ });
+    expect(await link.getAttribute('href')).toContain('=extension');
+    const [form] = await Promise.all([context.waitForEvent('page'), link.click()]);
+    await form.close();
+    await expect(line).toHaveCount(0);
+    const again = await openTab();
+    await expect(again.locator('.pick')).toBeVisible();
+    await expect(again.locator('.waitlist-line')).toHaveCount(0);
+
+    await again.goto(`chrome-extension://${extensionId}/newtab.html#/settings`);
+    await expect(again.getByRole('region', { name: 'Coming soon' })).toContainText('Your X and Instagram saves');
+  });
+
+  test('closing the line also hides it for good', async () => {
+    const page = await finishSetup();
+    await page.locator('.waitlist-line').getByRole('button', { name: 'Not interested' }).click();
+    await expect(page.locator('.waitlist-line')).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.pick')).toBeVisible();
+    await expect(page.locator('.waitlist-line')).toHaveCount(0);
+  });
 });

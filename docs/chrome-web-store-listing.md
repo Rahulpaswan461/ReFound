@@ -9,22 +9,26 @@ Productivity (Tools / Workflow)
 ## Detailed description
 You save great things and never go back to them. ReFound quietly brings them back.
 
-Every day, ReFound picks a few bookmarks you've probably forgotten and shows them on your new tab page. Read one now, remind yourself later, or dismiss it. There's nothing new to learn: keep bookmarking the way you always have.
+Every day, ReFound picks a few bookmarks you've probably forgotten and shows them on your new tab page. Read one now, remind yourself later, or dismiss it. After reading, keep it for later or mark it done. There's nothing new to learn: keep bookmarking the way you always have.
 
 - A few picks a day, never a to-do list
 - Once you've acted on a pick, later tabs show the rest on one quiet line, and you can pause any day
+- After reading: "Keep for later" brings it back in a few weeks, "Done with it" files it in a "ReFound – Done" folder
+- Show me another on days you have time, or take today's picks from one folder
+- Once a week, your oldest unopened save, and a one-line recap of what you revisited
+- Keyboard shortcuts for everything (press ?)
 - Search the web and your bookmarks from one box
 - A searchable library with your folders
 - Beautiful backgrounds, or upload your own
 - Your bookmarks stay on your device: no account, no server, no tracking
 
-ReFound never changes or deletes your Chrome bookmarks.
+ReFound never deletes your Chrome bookmarks. It moves one only when you choose "Done with it", and you can move it back anytime.
 
 ## Single purpose
 ReFound replaces the new tab page to help people rediscover bookmarks they saved and forgot.
 
 ## Permission justifications
-- bookmarks: Reads the user's Chrome bookmarks to choose daily picks and show the library. ReFound never writes to them.
+- bookmarks: Reads the user's Chrome bookmarks to choose daily picks and show the library. When the user chooses "Done with it", moves that bookmark into a "ReFound – Done" folder (and back on undo). ReFound never deletes bookmarks.
 - search: Sends searches from the new tab search box to the user's default search engine.
 - storage: Saves the user's settings on their device.
 - unlimitedStorage: Stores the local bookmark history and uploaded background images on the device.

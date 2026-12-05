@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReFound",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Rediscover the bookmarks you saved and forgot, every time you open a new tab.",
   "minimum_chrome_version": "116",
   "chrome_url_overrides": { "newtab": "newtab.html" },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_MS } from '../shared/time';
 import type { BookmarkRow, HistoryRow } from '../shared/types';
-import { buildCandidates, isEligible, scoreOf, selectDaily, statusOf, type Candidate } from './select';
+import { buildCandidates, isEligible, isOldestDay, scoreOf, selectDaily, statusOf, type Candidate } from './select';
 
 const now = new Date(2026, 5, 1, 12).getTime();
 const day = '2026-06-01';
@@ -132,5 +132,30 @@ describe('statusOf', () => {
     expect(statusOf(h({ openedCount: 1, snoozedUntil: now + 1 }), now)).toBe('snoozed');
     expect(statusOf(h({ openedCount: 1, snoozedUntil: now - 1 }), now)).toBe('opened');
     expect(statusOf(h({ dismissedAt: now, snoozedUntil: now + 1 }), now)).toBe('dismissed');
+  });
+});
+
+describe('0.2 rules', () => {
+  it('leads with the oldest unopened link when asked', () => {
+    const items = [candidate('a', 500, { openedCount: 1, lastOpenedAt: now - 200 * DAY_MS }), candidate('b', 400), candidate('c', 380)];
+    const picks = selectDaily(items, { ...opts, day, count: 2, oldestFirst: true });
+    expect(picks[0]).toEqual({ urlKey: 'b', fallback: false, oldest: true });
+    expect(picks).toHaveLength(2);
+  });
+
+  it('only takes links from the chosen folder', () => {
+    const items = [candidate('a', 100, undefined, [['0', '1']]), candidate('b', 50, undefined, [['0', '5', '6']])];
+    expect(selectDaily(items, { ...opts, day, count: 2, onlyFolderId: '5' }).map((p) => p.urlKey)).toEqual(['b']);
+  });
+
+  it('a link with any copy in the Done folder is out', () => {
+    const c = candidate('a', 100, undefined, [['0', '1'], ['0', '2', '9']]);
+    expect(isEligible(c, { ...opts, doneFolderId: '9' })).toBe(false);
+    expect(isEligible(c, opts)).toBe(true);
+  });
+
+  it('picks one oldest day per week', () => {
+    const week = ['2026-06-01', '2026-06-02', '2026-06-03', '2026-06-04', '2026-06-05', '2026-06-06', '2026-06-07'];
+    expect(week.filter((d) => isOldestDay(d, '2026-06-01'))).toHaveLength(1);
   });
 });

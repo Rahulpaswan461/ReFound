@@ -1,7 +1,7 @@
 {
   "name": "refound",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
@@ -9,12 +9,17 @@
     "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc --noEmit",
     "package": "npm run build && rm -rf release && mkdir release && cd dist && zip -qr ../release/refound-$npm_package_version.zip .",
-    "store:screens": "npm run build && node scripts/screens.mjs store/screenshots 1280x800"
+    "store:screens": "npm run build && node scripts/screens.mjs store/screenshots 1280x800",
+    "landing:dev": "vite --config landing/vite.config.ts",
+    "landing:build": "vite build --config landing/vite.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
+    "@gsap/react": "^2.1.2",
     "dexie": "^4.4.7",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.66.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

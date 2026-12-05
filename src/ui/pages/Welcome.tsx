@@ -37,7 +37,7 @@ export function Welcome() {
         <p>
           {count ? `ReFound found ${count.toLocaleString()} bookmarks. ` : ''}
           Each day it brings back a few you've probably forgotten. Your bookmarks stay on this
-          device, and ReFound never changes them.
+          device, and ReFound never deletes them.
         </p>
         <h2>Which folders should it pick from?</h2>
         <FolderPicker excluded={excluded} onChange={setExcluded} />

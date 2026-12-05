@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "landing",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "landing:dev"],
+      "port": 5180
+    },
+    {
+      "name": "gym-previews",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4321", "--directory", "/Users/rahulpaswan/Desktop/Projects/gym"],
+      "port": 4321
+    }
+  ]
+}

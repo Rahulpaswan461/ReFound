@@ -54,6 +54,10 @@ const context = await chromium.launchPersistentContext(profile, {
 const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
 const base = `chrome-extension://${new URL(worker.url()).host}/newtab.html`;
 const page = await context.newPage();
+const expand = async () => {
+  const line = page.locator('.pick-quiet');
+  if (await line.isVisible().catch(() => false)) await line.click();
+};
 const shot = async (name) => { await page.waitForTimeout(450); await page.screenshot({ path: `${out}/${name}.png` }); };
 
 await page.goto(`${base}#/welcome`);
@@ -85,7 +89,7 @@ await page.getByRole('tab', { name: 'Background' }).click();
 await page.getByRole('button', { name: 'Fog', exact: true }).click();
 await page.waitForTimeout(700);
 await page.goto(`${base}#/`);
-await page.locator('.pick-quiet').click();
+await expand();
 await shot('today-light');
 await page.goto(`${base}#/library`);
 await shot('library-light');
@@ -95,8 +99,39 @@ await page.getByRole('tab', { name: 'Background' }).click();
 await page.getByRole('button', { name: 'Dune', exact: true }).click();
 await page.waitForTimeout(700);
 await page.goto(`${base}#/`);
-await page.locator('.pick-quiet').click();
+await expand();
 await shot('today-dune');
+
+// 0.2: after reading, the weekly line, folder menu and shortcuts.
+await page.evaluate(async (day) => {
+  const db = await new Promise((done) => { const r = indexedDB.open('refound'); r.onsuccess = () => done(r.result); });
+  await new Promise((done) => {
+    const tx = db.transaction('daily', 'readwrite');
+    tx.objectStore('daily').put({ day, slots: [
+      { urlKey: 'https://staffeng.com/guides/staff-archetypes', status: 'opened', fallback: false },
+      { urlKey: 'https://www.youtube.com/watch?v=aircAruvnKk', status: 'opened', fallback: false },
+    ] });
+    tx.oncomplete = done;
+  });
+}, new Date(Date.now() - 7 * DAY).toLocaleDateString('sv'));
+await page.goto(`${base}#/`);
+await expand();
+const [title] = await page.locator('.pick-body h2').allTextContents();
+await page.locator('.pick').getByRole('button', { name: 'Read now' }).click();
+await page.waitForURL(/^https?:/).catch(() => {});
+await page.goto(`${base}#/`);
+await page.locator('.follow-up').waitFor();
+await shot('today-follow-up');
+await expand();
+await page.getByRole('button', { name: /Picks from/ }).click();
+await shot('today-folders');
+await page.keyboard.press('Escape');
+await page.getByRole('button', { name: /Shortcuts/ }).click();
+await shot('today-shortcuts');
+await page.getByRole('button', { name: /Shortcuts/ }).click();
+await page.getByRole('button', { name: 'Done with it' }).click();
+await shot('today-done-toast');
+console.log('opened', title);
 await page.setViewportSize({ width: 390, height: 780 });
 await shot('today-phone');
 await page.goto(`${base}#/library`);

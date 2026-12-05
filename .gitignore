@@ -5,3 +5,4 @@ playwright-report
 .superpowers
 release
 .DS_Store
+landing/dist

@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: Settings = {
   background: 'image:alpine-blue',
   randomPool: [],
   backgroundDim: 20,
+  weeklyRecap: true,
 };
 
 export async function getSettings(): Promise<Settings> {

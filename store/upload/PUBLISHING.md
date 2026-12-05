@@ -1,12 +1,21 @@
 # Publishing ReFound on the Chrome Web Store
 
+## Updating to 0.2.0 (ReFound is already live)
+
+0. Set up the early-list Google Form (`docs/waitlist-form.md`), fill in the form link, source field and store link in `src/shared/links.ts` and `site/index.html`, then run `npm run package` and copy `release/refound-0.2.0.zip` here. Until the links are filled in, the early-list prompts stay hidden.
+1. Push the repository so the updated privacy policy goes live, then open https://rahulpaswan461.github.io/ReFound/privacy/ and check it mentions "ReFound – Done".
+2. In the developer dashboard, open ReFound → **Package** → **Upload new package**, and choose `refound-0.2.0.zip`.
+3. **Store Listing**: paste the new "Detailed description" from `listing.md`, delete the old screenshots and upload the five in `screenshots/`.
+4. **Privacy**: replace the `bookmarks` justification with the new line from `listing.md`. Data usage answers stay the same: nothing leaves the device.
+5. Click **Submit for review**. No new permissions were added, so existing users update without a new warning.
+
 Everything to upload is in this folder.
 
 | File | Where it goes |
 |---|---|
-| `refound-0.1.1.zip` | Package upload |
+| `refound-0.2.0.zip` | Package upload |
 | `store-icon-128.png` | Store Listing: store icon |
-| `screenshots/1-today.png` to `5-settings-background.png` (1280×800) | Store Listing: screenshots |
+| `screenshots/1-today.png` to `5-settings-background.png` (1280×800) | Store Listing: screenshots (replace the old ones) |
 | `promo-small-440x280.png` | Store Listing: small promo tile |
 | `promo-marquee-1400x560.png` | Store Listing: marquee promo tile (optional) |
 | `listing.md` | Text for the Store Listing, Privacy and Test instructions tabs |
@@ -21,7 +30,7 @@ Everything to upload is in this folder.
 
 1. Go to https://chrome.google.com/webstore/devconsole and sign in. Use an email you check often; it can't be changed later.
 2. First time only: accept the developer agreement and pay the one-time registration fee.
-3. Click **Add new item** and upload `refound-0.1.1.zip`.
+3. Click **Add new item** and upload `refound-0.2.0.zip`.
 4. **Store Listing** tab:
    - Description: paste the "Detailed description" from `listing.md`.
    - Category: Productivity (Tools / Workflow).

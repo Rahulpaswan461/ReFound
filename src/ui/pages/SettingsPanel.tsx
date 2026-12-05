@@ -7,6 +7,7 @@ import { db } from '../../store/db';
 import { DEFAULT_SETTINGS, saveSettings } from '../../store/settings';
 import { fullReconcile } from '../../sync/chromeSync';
 import type { Group } from '../backgrounds';
+import { WaitlistCard } from '../components/Waitlist';
 import { FolderPicker } from '../components/FolderPicker';
 import { SNOOZE_LABELS } from '../components/SnoozeMenu';
 import { useUploads } from '../components/Wallpaper';
@@ -188,6 +189,21 @@ export function SettingsPanel() {
             </div>
             <div className="setting">
               <div>
+                <h2>Weekly recap</h2>
+                <p>Once a week, one line about what you revisited the week before.</p>
+              </div>
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  aria-label="Weekly recap"
+                  checked={settings.weeklyRecap}
+                  onChange={(e) => update({ weeklyRecap: e.target.checked })}
+                />
+                <span aria-hidden="true" />
+              </label>
+            </div>
+            <div className="setting">
+              <div>
                 <h2>Bookmarks per day</h2>
                 <p>A maximum, never a to-do list.</p>
               </div>
@@ -219,6 +235,7 @@ export function SettingsPanel() {
               </div>
               <FolderPicker excluded={settings.excludedFolderIds} onChange={(ids) => update({ excludedFolderIds: ids })} />
             </div>
+            <WaitlistCard />
           </>
         )}
 

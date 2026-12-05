@@ -13,6 +13,17 @@ export function startOfDay(d: Date, offset = 0): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset).getTime();
 }
 
+/** The day key of the Monday that starts the local week containing `d`. */
+export function mondayKey(d: Date): string {
+  const sinceMonday = (d.getDay() + 6) % 7;
+  return dayKey(new Date(startOfDay(d, -sinceMonday)));
+}
+
+export function fromDayKey(day: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
 export function ageInDays(dateAdded: number, now: number): number {
   return Math.floor((now - dateAdded) / DAY_MS);
 }

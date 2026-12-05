@@ -4,6 +4,7 @@ import { CalendarClock, CalendarDays, Clock, Sunrise } from 'lucide-react';
 import { dayKey, snoozeUntil } from '../../shared/time';
 import type { SnoozeOption } from '../../shared/types';
 import { useSettings } from '../useApp';
+import { shortcutBlocked } from './keys';
 
 export const SNOOZE_LABELS: Record<SnoozeOption, string> = {
   tomorrow: 'Tomorrow',
@@ -14,7 +15,14 @@ export const SNOOZE_LABELS: Record<SnoozeOption, string> = {
 const ICONS = { tomorrow: Sunrise, '3days': CalendarDays, nextWeek: CalendarClock };
 const MENU_WIDTH = 248;
 
-export function SnoozeMenu({ onSnooze, iconOnly = false }: { onSnooze: (until: number) => void; iconOnly?: boolean }) {
+export function SnoozeMenu({
+  onSnooze, iconOnly = false, hotkey,
+}: {
+  onSnooze: (until: number) => void;
+  iconOnly?: boolean;
+  /** A key that opens this menu from anywhere on the page. */
+  hotkey?: string;
+}) {
   const { defaultSnooze } = useSettings();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState('');
@@ -34,6 +42,18 @@ export function SnoozeMenu({ onSnooze, iconOnly = false }: { onSnooze: (until: n
       left: Math.min(Math.max(8, button.left), window.innerWidth - MENU_WIDTH - 8),
     });
   }, [open]);
+
+  useEffect(() => {
+    if (!hotkey || open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== hotkey || shortcutBlocked(event)) return;
+      event.preventDefault();
+      setOpen(true);
+      requestAnimationFrame(() => menu.current?.querySelector('button')?.focus());
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [hotkey, open]);
 
   useEffect(() => {
     if (!open) return;
