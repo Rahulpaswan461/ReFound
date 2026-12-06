@@ -62,6 +62,8 @@ export function Demo() {
   const flyer = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  const phaseRef = useRef<Phase>('idle');
+  phaseRef.current = phase;
   const [outcome, setOutcome] = useState<Outcome>(null);
   const remindButton = useRef<HTMLButtonElement>(null);
   const menuFirst = useRef<HTMLButtonElement>(null);
@@ -142,6 +144,27 @@ export function Demo() {
       .set(flyer.current, { autoAlpha: 0 })
       .fromTo('.nt-reveal', { y: 6, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.08 });
   });
+
+  // Play once on its own when the demo scrolls into view, so visitors see a
+  // bookmark come back without having to find the button. Replay still works.
+  const autoplayed = useRef(false);
+  const playRef = useRef(play);
+  playRef.current = play;
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || autoplayed.current) return;
+        autoplayed.current = true;
+        io.disconnect();
+        if (phaseRef.current === 'idle') setTimeout(() => phaseRef.current === 'idle' && playRef.current(), 350);
+      },
+      { threshold: 0.55 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const onClick = () => {
     if (phase === 'playing') return;

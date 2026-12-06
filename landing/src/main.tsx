@@ -6,6 +6,7 @@ import '@fontsource-variable/dm-sans';
 import './styles.css';
 import './sections.css';
 import { App } from './App';
+import './fonts';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

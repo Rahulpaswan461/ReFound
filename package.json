@@ -12,7 +12,7 @@
     "store:screens": "npm run build && node scripts/screens.mjs store/screenshots 1280x800",
     "landing:dev": "vite --config landing/vite.config.ts",
     "landing:build": "vite build --config landing/vite.config.ts",
-    "site:build": "npm run landing:build && cp -R site/. landing/dist/"
+    "site:build": "npm run landing:build"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

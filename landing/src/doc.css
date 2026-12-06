@@ -1,0 +1,156 @@
+/* ---------- Plain pages: privacy policy and page not found ---------- */
+
+.doc {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 96px) var(--gutter) clamp(72px, 9vw, 128px);
+}
+
+.doc-head {
+  margin-bottom: clamp(40px, 5vw, 64px);
+  padding-bottom: clamp(32px, 4vw, 48px);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.doc-kicker {
+  display: inline-block;
+  margin-bottom: 18px;
+  padding: 5px 12px;
+  border: 1px solid rgb(21 19 15 / 0.25);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.doc h1,
+.lost h1 {
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: clamp(44px, 7vw, 84px);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.doc-lede {
+  max-width: 32em;
+  margin-top: 20px;
+  color: var(--dust);
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.45;
+}
+
+.doc-date {
+  margin-top: 16px;
+  color: var(--dust);
+  font-size: 14.5px;
+}
+
+/* Each section: a ruled label column beside the text on wide screens. */
+.doc section {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 8px 40px;
+  padding: 28px 0;
+  border-top: 1px solid rgb(60 40 10 / 0.14);
+}
+
+.doc section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.doc h2 {
+  margin: 0;
+  font-weight: 750;
+  font-stretch: 88%;
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.doc section p {
+  grid-column: 2;
+  color: #3b352c;
+  line-height: 1.65;
+}
+
+.doc section p + p {
+  margin-top: 12px;
+}
+
+.doc a {
+  text-underline-offset: 3px;
+}
+
+.nav-link[aria-current='page'],
+.footer nav a[aria-current='page'] {
+  color: var(--ink);
+}
+
+/* ---------- Page not found ---------- */
+
+.lost {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  max-width: 1040px;
+  min-height: 62vh;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) var(--gutter);
+}
+
+.lost .btn {
+  margin-top: 32px;
+}
+
+.lost-paper.paper {
+  --fill: var(--orange);
+  --flap: var(--orange-fold);
+  --fold: 44px;
+  --notch: 32px;
+  position: relative;
+  width: clamp(120px, 16vw, 180px);
+  height: clamp(320px, 40vw, 440px);
+  rotate: -7deg;
+  font-size: 30px;
+  filter: drop-shadow(0 18px 22px rgb(120 40 0 / 0.25));
+}
+
+.lost-paper span {
+  top: 60px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-stretch: 100%;
+}
+
+@media (max-width: 720px) {
+  .doc section {
+    grid-template-columns: 1fr;
+  }
+
+  .doc section p {
+    grid-column: 1;
+  }
+
+  .lost {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .lost-paper.paper {
+    width: 96px;
+    height: 220px;
+    --fold: 30px;
+    --notch: 22px;
+    font-size: 22px;
+  }
+
+  .lost-paper span {
+    top: 40px;
+  }
+
+  .lost .btn {
+    width: 100%;
+  }
+}

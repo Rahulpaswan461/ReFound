@@ -3,6 +3,7 @@ import { ComingNext, Faq, FinalCall, Footer } from './Closing';
 import { Demo } from './Demo';
 import { AfterReading, HowItWorks, Library, MoreTime, Privacy, Quiet } from './Flow';
 import { STORE_URL } from './site';
+import { useSiteMotion } from './motion';
 import { StillLife } from './StillLife';
 
 function Nav() {
@@ -38,6 +39,7 @@ function Nav() {
 }
 
 export function App() {
+  useSiteMotion();
   return (
     <>
       <a className="skip" href="#main">

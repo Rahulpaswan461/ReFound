@@ -9,6 +9,20 @@
       content="ReFound is a free Chrome extension that brings a few forgotten bookmarks back on your new tab each day."
     />
     <link rel="icon" href="./logo.png" />
+    <!--
+      Hold the page back until its fonts are in (at most 1.2s), so the first
+      thing people see is already in the right fonts. Without JavaScript the
+      class is never added and the page shows as normal.
+    -->
+    <style>
+      html.fonts-loading #root { opacity: 0; }
+      #root { transition: opacity 0.35s ease; }
+      @media (prefers-reduced-motion: reduce) { #root { transition: none; } }
+    </style>
+    <script>
+      document.documentElement.classList.add('fonts-loading');
+      setTimeout(() => document.documentElement.classList.remove('fonts-loading'), 1200);
+    </script>
   </head>
   <body>
     <div id="root"></div>

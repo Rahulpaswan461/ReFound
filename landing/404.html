@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · ReFound</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/logo.png" />
+    <style>
+      html.fonts-loading body { opacity: 0; }
+      body { transition: opacity 0.35s ease; }
+      @media (prefers-reduced-motion: reduce) { body { transition: none; } }
+    </style>
+    <script>
+      document.documentElement.classList.add('fonts-loading');
+      setTimeout(() => document.documentElement.classList.remove('fonts-loading'), 1200);
+    </script>
+    <script type="module" src="./src/static.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav">
+      <a class="brand" href="/" aria-label="ReFound home">
+        <img src="/logo.png" alt="" width="30" height="30" />
+        <span>ReFound</span>
+      </a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="/#how-it-works">How it works</a>
+        <a class="nav-link" href="/privacy/">Privacy</a>
+        <a class="btn btn-small" data-store href="https://chromewebstore.google.com/detail/hleeibidjedcneeafgjpgdbeifcfeool">Add to Chrome</a>
+      </nav>
+    </header>
+
+    <main id="main" class="lost">
+      <div class="lost-paper paper paper-orange" aria-hidden="true"><span>Not here</span></div>
+      <div class="lost-copy">
+        <p class="doc-kicker">Page not found</p>
+        <h1>This one got lost.</h1>
+        <p class="doc-lede">The page you were looking for isn’t here. It may have moved, or the link has a typo.</p>
+        <a class="btn btn-large" href="/">Back to ReFound</a>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <a class="brand" href="/" aria-label="ReFound home">
+        <img src="/logo.png" alt="" width="26" height="26" />
+        <span>ReFound</span>
+      </a>
+      <nav aria-label="Footer">
+        <a data-store href="https://chromewebstore.google.com/detail/hleeibidjedcneeafgjpgdbeifcfeool">Chrome Web Store</a>
+        <a href="/privacy/">Privacy policy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

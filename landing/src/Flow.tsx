@@ -268,9 +268,21 @@ export function Quiet() {
           <div className="nt-mini" aria-hidden="true">
             <p className="ntm-greet">Good morning.</p>
             <div className="ntm-search" />
-            <div className="ntm-line">
-              <span>Growing a Language</span>
-              <small>and 1 more today</small>
+            <div className="ntm-stack">
+              {/* The full card that folds into the line below (motion only). */}
+              <div className="ntm-card ntm-fold">
+                <p className="mc-label">Worth a second look</p>
+                <p className="mc-title light">Growing a Language</p>
+                <p className="ntm-actions">
+                  <span className="pill pill-solid">Read now</span>
+                  <span>Remind later</span>
+                  <span>Dismiss</span>
+                </p>
+              </div>
+              <div className="ntm-line">
+                <span>Growing a Language</span>
+                <small>and 1 more today</small>
+              </div>
             </div>
           </div>
         </figure>

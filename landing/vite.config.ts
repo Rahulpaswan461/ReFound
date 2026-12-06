@@ -1,13 +1,70 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
-// Marketing landing page. Separate from the extension build in the repo root.
+// Where GitHub Pages serves the site: https://rahulpaswan461.github.io/ReFound/
+const SITE_PATH = '/ReFound/';
+
+/*
+  Preload the three fonts the first screen uses (Latin subsets only), so the
+  browser fetches them alongside the stylesheet instead of discovering them
+  after the page has rendered. Without this the text first paints in a
+  fallback font and visibly swaps.
+
+  404.html is special: GitHub Pages serves it at whatever address was missing,
+  at any depth, so its links must be absolute rather than relative.
+*/
+function sitePages(): Plugin {
+  const fonts = [
+    /^instrument-serif-latin-400-normal-.*\.woff2$/,
+    /^bricolage-grotesque-latin-standard-normal-.*\.woff2$/,
+    /^dm-sans-latin-wght-normal-.*\.woff2$/,
+  ];
+  return {
+    name: 'site-pages',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const notFound = ctx.path === '/404.html';
+        const depth = ctx.path.split('/').length - 2;
+        const prefix = notFound ? SITE_PATH : depth > 0 ? '../'.repeat(depth) : './';
+        const tags = Object.keys(ctx.bundle ?? {})
+          .filter((f) => fonts.some((re) => re.test(f.split('/').pop()!)))
+          .map((f) => ({
+            tag: 'link',
+            attrs: { rel: 'preload', href: prefix + f, as: 'font', type: 'font/woff2', crossorigin: '' },
+            injectTo: 'head-prepend' as const,
+          }));
+        if (notFound) {
+          // ./x and root-relative /x both become /ReFound/x.
+          html = html.replace(/(href|src)="\.\//g, `$1="${SITE_PATH}`).replace(/(href|src)="\/(?!ReFound\/)/g, `$1="${SITE_PATH}`);
+        }
+        return { html, tags };
+      },
+    },
+  };
+}
+
+// Marketing site: the landing page, the privacy policy and the 404 page.
+// Separate from the extension build in the repo root.
+const root = fileURLToPath(new URL('.', import.meta.url));
 export default defineConfig({
-  root: fileURLToPath(new URL('.', import.meta.url)),
-  plugins: [react()],
+  root,
+  plugins: [react(), sitePages()],
   base: './',
   server: { port: 5180, strictPort: true },
   preview: { port: 5180, strictPort: true },
-  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022' },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    target: 'es2022',
+    rollupOptions: {
+      input: {
+        main: `${root}index.html`,
+        privacy: `${root}privacy/index.html`,
+        notFound: `${root}404.html`,
+      },
+    },
+  },
 });

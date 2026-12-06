@@ -23,7 +23,7 @@ Everything to upload is in this folder.
 
 ## Before you start
 
-1. The website is published by `.github/workflows/pages.yml`: it builds the landing page from `landing/` and adds the `site/` folder (the privacy policy), at https://rahulpaswan461.github.io/ReFound/privacy/. After changing `docs/PRIVACY.md`, copy the change into `site/privacy/index.html` and push. Open the link in a private window to check it loads.
+1. The website is published by `.github/workflows/pages.yml`: it builds the whole site from `landing/` (the landing page, the privacy policy at https://rahulpaswan461.github.io/ReFound/privacy/ and the 404 page). After changing `docs/PRIVACY.md`, copy the change into `landing/privacy/index.html` and push. Open the link in a private window to check it loads.
 2. Search "ReFound" in the Chrome Web Store to confirm the name is still free.
 
 ## Publish

@@ -95,6 +95,17 @@ export function Faq() {
 export function FinalCall() {
   return (
     <section className="final" aria-labelledby="final-title">
+      <div className="final-papers" aria-hidden="true">
+        <div className="paper paper-kraft">
+          <span>Read later</span>
+        </div>
+        <div className="paper paper-sage">
+          <span>Recipes</span>
+        </div>
+        <div className="paper paper-orange">
+          <span>Design</span>
+        </div>
+      </div>
       <h2 id="final-title">
         <span className="line">Your saves</span>
         <span className="line line-two">are waiting.</span>

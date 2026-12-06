@@ -983,3 +983,93 @@ h3 {
     align-items: flex-start;
   }
 }
+
+/* ---------- Quiet: the card that folds into one line ---------- */
+
+.ntm-stack {
+  position: relative;
+  width: 100%;
+}
+
+/* Shown only while the fold plays; without motion the line is the final state. */
+.ntm-fold {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.ntm-fold .mc-title {
+  font-size: clamp(20px, 2vw, 26px);
+}
+
+/* ---------- Closing: paper bookmarks behind the headline ---------- */
+
+.final {
+  position: relative;
+  overflow: hidden;
+}
+
+.final > :not(.final-papers) {
+  position: relative;
+  z-index: 1;
+}
+
+.final-papers {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.final-papers .paper {
+  --fold: 3.4cqw;
+  --notch: 2.4cqw;
+  width: 7.5cqw;
+  height: 24cqw;
+  font-size: 1.25cqw;
+}
+
+.final-papers .paper-kraft {
+  --fill: var(--kraft);
+  --flap: var(--kraft-fold);
+  left: 6%;
+  top: 14%;
+  rotate: 10deg;
+}
+
+.final-papers .paper-sage {
+  --fill: var(--sage);
+  --flap: var(--sage-fold);
+  left: 14%;
+  top: 46%;
+  width: 6cqw;
+  height: 19cqw;
+  rotate: -9deg;
+}
+
+.final-papers .paper-orange {
+  --fill: var(--orange);
+  --flap: var(--orange-fold);
+  right: 8%;
+  top: 22%;
+  rotate: -8deg;
+  color: var(--ink);
+}
+
+.final-papers .paper-orange span {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-stretch: 100%;
+  font-size: 1.3em;
+}
+
+/* On narrow screens the tabs would sit behind the headline: leave them out. */
+@media (max-width: 860px) {
+  .final-papers {
+    display: none;
+  }
+}
