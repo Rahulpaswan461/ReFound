@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ComingNext, Faq, FinalCall, Footer } from './Closing';
 import { Demo } from './Demo';
 import { AfterReading, HowItWorks, Library, MoreTime, Privacy, Quiet } from './Flow';
@@ -5,8 +6,18 @@ import { STORE_URL } from './site';
 import { StillLife } from './StillLife';
 
 function Nav() {
+  // The bar is see-through at the top of the page and gets its paper backing
+  // once the page scrolls under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
   return (
-    <header className="nav">
+    <header className={scrolled ? 'nav is-scrolled' : 'nav'}>
       <a className="brand" href="./" aria-label="ReFound home">
         <img src="./logo.png" alt="" width="30" height="30" />
         <span>ReFound</span>

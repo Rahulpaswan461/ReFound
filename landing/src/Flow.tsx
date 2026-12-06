@@ -306,7 +306,7 @@ export function MoreTime() {
         <div>
           <dt>Show me another</dt>
           <dd>
-            Ask for one more pick, as many times as you like. <Key>N</Key>
+            Ask for one more pick, up to three extra a day. <Key>N</Key>
           </dd>
         </div>
         <div>

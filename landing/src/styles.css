@@ -22,6 +22,13 @@
   --cream: #fbf7ee;
   --cream-fold: #ddd3bf;
   --dust: #6e6556;
+  /* ReFound's own light glass, as it looks on the Dune wallpaper. */
+  --nt-ink: #1f1b16;
+  --nt-soft: rgb(31 27 22 / 0.68);
+  --nt-glass: rgb(251 247 240 / 0.86);
+  --nt-line: rgb(60 40 10 / 0.12);
+  --nt-gold: #f0c778;
+  --nt-gold-ink: #2a2110;
   --poster: 'Bricolage Grotesque Variable', 'Arial Narrow', system-ui, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
   --gutter: clamp(20px, 4.5vw, 64px);
@@ -110,15 +117,21 @@ a {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .btn:hover {
   background: #36302a;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px -12px rgb(40 25 5 / 0.55);
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .btn[aria-disabled='true'] {
@@ -140,16 +153,32 @@ a {
 
 /* ---------- Nav ---------- */
 
+/* Anchor jumps land below the sticky bar, not under it. */
+[id] {
+  scroll-margin-top: 84px;
+}
+
+/* Sticky, so Add to Chrome stays in reach. Full width so its paper backing
+   covers the page edge to edge; the padding keeps the content at 1360px. */
 .nav {
-  position: relative;
-  z-index: 3;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 20px var(--gutter);
+  padding: 14px max(var(--gutter), (100% - 1360px) / 2 + var(--gutter));
+  border-bottom: 1px solid transparent;
+  background: rgb(246 239 224 / 0);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav.is-scrolled {
+  border-bottom-color: rgb(60 40 10 / 0.1);
+  background: rgb(246 239 224 / 0.86);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 
 .brand {
@@ -181,8 +210,14 @@ a {
   text-decoration: none;
 }
 
+.nav-link {
+  background: linear-gradient(currentColor, currentColor) 14px calc(100% - 4px) / 0 1.5px no-repeat;
+  transition: color 0.15s ease, background-size 0.25s ease;
+}
+
 .nav-link:hover {
   color: var(--ink);
+  background-size: calc(100% - 28px) 1.5px;
 }
 
 /* ---------- Hero: poster ---------- */
@@ -595,15 +630,17 @@ a {
   border-radius: 3px;
 }
 
+/* The two views share one grid cell, so the window keeps its shape but grows
+   when the pick card needs more room (the Remind me choices can wrap). */
 .db-view {
   position: relative;
+  display: grid;
   aspect-ratio: 16 / 10.5;
 }
 
 .view-idle,
 .view-newtab {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
 }
 
 .view-idle {
@@ -620,8 +657,8 @@ a {
   align-items: center;
   gap: clamp(10px, 1.4vw, 18px);
   padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px);
-  background: linear-gradient(rgb(10 14 26 / 0.15), rgb(10 14 26 / 0.35)), url(/wallpaper.webp) center 30% / cover;
-  color: #f6f3ec;
+  background: url(/dune.svg) center bottom / cover;
+  color: var(--nt-ink);
   font-family: 'DM Sans Variable', system-ui, sans-serif;
   visibility: hidden;
   opacity: 0;
@@ -629,17 +666,17 @@ a {
 
 .nt-greet {
   font: 400 clamp(32px, 3.4vw, 48px) / 1 var(--serif);
-  text-shadow: 0 2px 20px rgb(0 0 0 / 0.35);
+  text-shadow: none;
 }
 
 .nt-search {
   width: 100%;
   max-width: 520px;
   padding: 10px 16px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid var(--nt-line);
   border-radius: 12px;
-  background: rgb(20 27 42 / 0.72);
-  color: rgb(246 243 236 / 0.6);
+  background: var(--nt-glass);
+  color: var(--nt-soft);
   font-size: 13.5px;
 }
 
@@ -647,22 +684,22 @@ a {
   width: 100%;
   max-width: 520px;
   padding: clamp(14px, 1.6vw, 20px) clamp(16px, 1.8vw, 22px);
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid var(--nt-line);
   border-radius: 16px;
-  background: rgb(20 27 42 / 0.82);
+  background: var(--nt-glass);
   backdrop-filter: blur(14px);
 }
 
 .nt-label {
   padding-bottom: 10px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--nt-line);
   font-size: 13px;
   font-weight: 600;
 }
 
 .nt-site {
   margin-top: 12px;
-  color: rgb(246 243 236 / 0.65);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
@@ -670,7 +707,7 @@ a {
   display: inline-block;
   margin-top: 8px;
   border-radius: 0.3em;
-  outline: 1.5px dashed rgb(246 243 236 / 0.3);
+  outline: 1.5px dashed rgb(60 40 10 / 0.3);
   outline-offset: -1.5px;
   font-size: clamp(24px, 2.3vw, 32px);
 }
@@ -682,27 +719,113 @@ a {
 
 .nt-meta {
   margin-top: 8px;
-  color: rgb(246 243 236 / 0.7);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
 .nt-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
-  color: rgb(246 243 236 / 0.75);
+  border-top: 1px solid var(--nt-line);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
-.nt-read {
-  padding: 7px 13px;
+/* The pick's buttons, in ReFound's own style: gold primary, quiet ghosts. */
+.nt-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 0;
   border-radius: 9px;
-  background: rgb(246 243 236 / 0.92);
-  color: #1b2030;
+  background: transparent;
+  color: var(--nt-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nt-actions button:hover {
+  background: rgb(60 40 10 / 0.07);
+}
+
+.nt-actions .nt-read {
+  padding: 0 14px;
+  background: var(--nt-gold);
+  color: var(--nt-gold-ink);
   font-weight: 600;
+}
+
+.nt-actions .nt-read:hover {
+  background: #f5d391;
+}
+
+.nt-remind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.nt-remind-label {
+  margin-right: 4px;
+  font-weight: 600;
+  color: var(--nt-ink);
+}
+
+.nt-remind button:not(.nt-cancel) {
+  border: 1px solid var(--nt-line);
+  background: rgb(255 255 255 / 0.55);
+}
+
+.nt-remind small {
+  color: var(--nt-soft);
+  font-size: 11.5px;
+}
+
+.nt-cancel {
+  color: var(--nt-soft) !important;
+}
+
+.nt-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  animation: nt-in 0.25s ease both;
+}
+
+.nt-result p {
+  color: var(--nt-soft);
+  line-height: 1.4;
+}
+
+.nt-result strong {
+  color: var(--nt-ink);
+  font-weight: 600;
+}
+
+.nt-actions .nt-undo {
+  flex: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes nt-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 /* ---------- Tablet and phone ---------- */
@@ -760,14 +883,56 @@ a {
   .db-view {
     aspect-ratio: 4 / 4.6;
   }
+}
 
-  .nt-actions span:last-child {
-    display: none;
+/* ---------- Hover: small, physical movements only ---------- */
+
+@media (hover: hover) {
+  /* The paper tabs lift a little, like picking one off the pile. */
+  .still .paper {
+    transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .still .paper:hover {
+    translate: 0 -1.6cqw;
+  }
+
+  .still .tile {
+    transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .still:hover .tile {
+    rotate: -3deg;
+    translate: 0 -0.6cqw;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn {
+  .btn,
+  .nav,
+  .nav-link,
+  .still .paper,
+  .still .tile,
+  .nt-actions button {
     transition: none;
+  }
+
+  .nt-result {
+    animation: none;
+  }
+
+  .still .tile {
+    transition: none;
+  }
+
+  .btn:hover,
+  .still .paper:hover,
+  .still:hover .tile {
+    transform: none;
+    translate: none;
+  }
+
+  .still:hover .tile {
+    rotate: -4deg;
   }
 }

@@ -1,11 +1,41 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HERO_BOOKMARK } from './bookmark';
 
 gsap.registerPlugin(useGSAP);
 
 type Phase = 'idle' | 'playing' | 'done';
+
+/* What the visitor chose for the pick, once it has landed. */
+type Outcome =
+  | { kind: 'menu' }
+  | { kind: 'snoozed'; until: Date }
+  | { kind: 'read' }
+  | { kind: 'dismissed' }
+  | null;
+
+// The same choices as ReFound's own Remind later menu.
+const REMIND = [
+  { label: 'Tomorrow', days: 1 },
+  { label: 'In three days', days: 3 },
+  { label: 'Next week', days: 7 },
+] as const;
+
+function daysFromNow(days: number) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+const longDate = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDate = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+const RESULT: Record<'read' | 'dismissed', string> = {
+  read: 'Opened. Next time, ReFound asks if you want to keep it for later or you’re done with it.',
+  dismissed: 'Dismissed. It won’t come back as a pick, and the bookmark stays where it is.',
+};
 
 const FOLDER = [
   { title: 'Inventing on Principle', site: 'vimeo.com', saved: '2 years ago', tone: 'kraft' },
@@ -32,6 +62,10 @@ export function Demo() {
   const flyer = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  const remindButton = useRef<HTMLButtonElement>(null);
+  const menuFirst = useRef<HTMLButtonElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
 
   const { contextSafe } = useGSAP({ scope: root });
 
@@ -40,6 +74,7 @@ export function Demo() {
 
     // Start from the untouched page every time, so Replay is a true replay.
     tl.current?.revert();
+    setOutcome(null);
     setPhase('playing');
 
     // On small screens the new tab sits below the folder: bring it into view.
@@ -113,6 +148,27 @@ export function Demo() {
     play();
   };
 
+  // Move focus with the card's content, so keyboard users never lose their place.
+  const moved = useRef(false);
+  const choose = (next: Outcome) => {
+    moved.current = true;
+    setOutcome(next);
+  };
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    if (outcome?.kind === 'menu') menuFirst.current?.focus();
+    else if (outcome) undoButton.current?.focus();
+    else remindButton.current?.focus();
+  }, [outcome]);
+
+  const status =
+    outcome?.kind === 'snoozed'
+      ? `Snoozed. It comes back on ${longDate(outcome.until)}.`
+      : outcome?.kind === 'read' || outcome?.kind === 'dismissed'
+        ? RESULT[outcome.kind]
+        : STATUS[phase];
+
   return (
     <section className="demo" id="demo" ref={root} aria-labelledby="demo-title">
       <div className="demo-head">
@@ -147,7 +203,7 @@ export function Demo() {
           )}
         </button>
         <p className="sr-only" aria-live="polite">
-          {STATUS[phase]}
+          {status}
         </p>
       </div>
 
@@ -191,7 +247,7 @@ export function Demo() {
             <div className="view-idle">
               <p>{phase === 'idle' ? 'Press Open a new tab to see what comes back.' : ''}</p>
             </div>
-            <div className="view-newtab" aria-hidden={phase !== 'done'}>
+            <div className="view-newtab" aria-hidden={phase !== 'done'} inert={phase !== 'done'}>
               <p className="nt-greet">Good morning.</p>
               <div className="nt-search">Search the web or your bookmarks</div>
               <div className="nt-card">
@@ -206,9 +262,67 @@ export function Demo() {
                   {HERO_BOOKMARK.saved}, in {HERO_BOOKMARK.folder}. One of your older saves.
                 </p>
                 <div className="nt-actions nt-reveal">
-                  <span className="nt-read">Read now</span>
-                  <span>Remind later</span>
-                  <span>Dismiss</span>
+                  {outcome === null && (
+                    <>
+                      <button type="button" className="nt-read" onClick={() => choose({ kind: 'read' })}>
+                        Read now
+                      </button>
+                      <button
+                        type="button"
+                        ref={remindButton}
+                        onClick={() => choose({ kind: 'menu' })}
+                      >
+                        Remind later
+                      </button>
+                      <button type="button" onClick={() => choose({ kind: 'dismissed' })}>
+                        Dismiss
+                      </button>
+                    </>
+                  )}
+
+                  {outcome?.kind === 'menu' && (
+                    <div
+                      className="nt-remind"
+                      role="group"
+                      aria-label="Remind me"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') choose(null);
+                      }}
+                    >
+                      <span className="nt-remind-label">Remind me</span>
+                      {REMIND.map((r, i) => (
+                        <button
+                          type="button"
+                          key={r.label}
+                          ref={i === 0 ? menuFirst : undefined}
+                          onClick={() => choose({ kind: 'snoozed', until: daysFromNow(r.days) })}
+                        >
+                          {r.label}
+                          <small>{shortDate(daysFromNow(r.days))}</small>
+                        </button>
+                      ))}
+                      <button type="button" className="nt-cancel" onClick={() => choose(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  {outcome && outcome.kind !== 'menu' && (
+                    <div className="nt-result">
+                      <p>
+                        {outcome.kind === 'snoozed' ? (
+                          <>
+                            <strong>Back on {longDate(outcome.until)}.</strong> It leaves today’s picks and returns on its own.
+                          </>
+                        ) : (
+                          RESULT[outcome.kind]
+                        )}
+                      </p>
+                      <button type="button" ref={undoButton} className="nt-undo" onClick={() => choose(null)}>
+                        Undo
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

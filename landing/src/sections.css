@@ -241,17 +241,17 @@ h3 {
   padding: 18px 20px;
   border-radius: 16px;
   background:
-    linear-gradient(rgb(20 27 42 / 0.86), rgb(20 27 42 / 0.92)),
-    url(/wallpaper.webp) center / cover;
-  color: #f6f3ec;
+    linear-gradient(rgb(251 247 240 / 0.9), rgb(251 247 240 / 0.94)),
+    url(/dune.svg) center bottom / cover;
+  color: var(--nt-ink);
   font-family: 'DM Sans Variable', system-ui, sans-serif;
-  box-shadow: 0 22px 44px -22px rgb(20 27 42 / 0.6);
+  box-shadow: 0 22px 44px -22px rgb(90 50 20 / 0.45);
 }
 
 .mini-card.is-back {
   position: absolute;
   inset: 0 0 18px;
-  background: #2a3147;
+  background: #e7dbc4;
   box-shadow: none;
 }
 
@@ -267,14 +267,14 @@ h3 {
 
 .mc-label {
   padding-bottom: 10px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--nt-line);
   font-size: 13px;
   font-weight: 600;
 }
 
 .mc-site {
   margin-top: 12px;
-  color: rgb(246 243 236 / 0.6);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
@@ -289,7 +289,7 @@ h3 {
 
 .mc-meta {
   margin-top: 8px;
-  color: rgb(246 243 236 / 0.7);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
@@ -299,7 +299,7 @@ h3 {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 14px;
-  color: rgb(246 243 236 / 0.7);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
@@ -312,12 +312,12 @@ h3 {
   width: 12px;
   height: 3px;
   border-radius: 2px;
-  background: rgb(246 243 236 / 0.3);
+  background: rgb(60 40 10 / 0.3);
 }
 
 .dots i.on {
   width: 22px;
-  background: #f6f3ec;
+  background: var(--nt-gold);
 }
 
 .v-decide {
@@ -484,10 +484,10 @@ h3 {
   padding: clamp(18px, 2.6vw, 34px) clamp(16px, 3vw, 40px);
   overflow: hidden;
   border-radius: 14px;
-  background: linear-gradient(rgb(10 14 26 / 0.12), rgb(10 14 26 / 0.3)), url(/wallpaper.webp) center 30% / cover;
-  color: #f6f3ec;
+  background: url(/dune.svg) center bottom / cover;
+  color: var(--nt-ink);
   font-family: 'DM Sans Variable', system-ui, sans-serif;
-  box-shadow: 0 24px 50px -28px rgb(20 27 42 / 0.6);
+  box-shadow: 0 24px 50px -28px rgb(90 50 20 / 0.45);
 }
 
 .ntm-greet {
@@ -497,17 +497,17 @@ h3 {
 .ntm-search {
   width: 100%;
   height: 34px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid var(--nt-line);
   border-radius: 10px;
-  background: rgb(20 27 42 / 0.72);
+  background: var(--nt-glass);
 }
 
 .ntm-card,
 .ntm-line {
   width: 100%;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  border: 1px solid var(--nt-line);
   border-radius: 12px;
-  background: rgb(20 27 42 / 0.84);
+  background: var(--nt-glass);
 }
 
 .ntm-card {
@@ -523,15 +523,15 @@ h3 {
   align-items: center;
   gap: 14px;
   margin-top: 12px;
-  color: rgb(246 243 236 / 0.75);
+  color: var(--nt-soft);
   font-size: 12.5px;
 }
 
 .ntm-actions .pill-solid {
   min-height: 28px;
-  border-color: #f6f3ec;
-  background: #f6f3ec;
-  color: #1b2030;
+  border-color: var(--nt-gold);
+  background: var(--nt-gold);
+  color: var(--nt-gold-ink);
   font-size: 12.5px;
 }
 
@@ -545,7 +545,7 @@ h3 {
 }
 
 .ntm-line small {
-  color: rgb(246 243 236 / 0.6);
+  color: var(--nt-soft);
   font-weight: 400;
 }
 
