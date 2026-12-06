@@ -7,7 +7,7 @@
 
 .flow {
   /* Content column: 1232px wide, centred, never closer than the gutter. */
-  padding: clamp(80px, 9vw, 144px) max(var(--gutter), calc((100% - 1232px) / 2));
+  padding: clamp(72px, 8vw, 120px) max(var(--gutter), calc((100% - 1232px) / 2));
 }
 
 .flow-head {
@@ -228,54 +228,11 @@ h3 {
   font-size: 14px;
 }
 
-/* A ReFound pick card, in the product's own dark glass. */
-.v-picks {
-  position: relative;
-  padding: 0 0 18px;
-  background: none;
-  box-shadow: none;
-}
-
-.mini-card {
-  position: relative;
-  padding: 18px 20px;
-  border-radius: 16px;
-  background:
-    linear-gradient(rgb(251 247 240 / 0.9), rgb(251 247 240 / 0.94)),
-    url(/dune.svg) center bottom / cover;
-  color: var(--nt-ink);
-  font-family: 'DM Sans Variable', system-ui, sans-serif;
-  box-shadow: 0 22px 44px -22px rgb(90 50 20 / 0.45);
-}
-
-.mini-card.is-back {
-  position: absolute;
-  inset: 0 0 18px;
-  background: #e7dbc4;
-  box-shadow: none;
-}
-
-.mini-card.is-back.one {
-  transform: translateY(9px) scaleX(0.95);
-  opacity: 0.7;
-}
-
-.mini-card.is-back.two {
-  transform: translateY(18px) scaleX(0.9);
-  opacity: 0.4;
-}
-
 .mc-label {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--nt-line);
   font-size: 13px;
   font-weight: 600;
-}
-
-.mc-site {
-  margin-top: 12px;
-  color: var(--nt-soft);
-  font-size: 12.5px;
 }
 
 .mc-title {
@@ -285,39 +242,6 @@ h3 {
 
 .mc-title.light {
   font-family: var(--serif);
-}
-
-.mc-meta {
-  margin-top: 8px;
-  color: var(--nt-soft);
-  font-size: 12.5px;
-}
-
-.mc-count {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 14px;
-  color: var(--nt-soft);
-  font-size: 12.5px;
-}
-
-.dots {
-  display: flex;
-  gap: 4px;
-}
-
-.dots i {
-  width: 12px;
-  height: 3px;
-  border-radius: 2px;
-  background: rgb(60 40 10 / 0.3);
-}
-
-.dots i.on {
-  width: 22px;
-  background: var(--nt-gold);
 }
 
 .v-decide {
@@ -460,17 +384,19 @@ h3 {
 
 /* ---------- Quiet ---------- */
 
-.tabs-compare {
+/* One new tab beside the three facts about it. */
+.quiet-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(20px, 3vw, 40px);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
 }
 
-.tabs-compare figure {
+.quiet-grid figure {
   margin: 0;
 }
 
-.tabs-compare figcaption {
+.quiet-grid figcaption {
   margin-bottom: 14px;
   font-weight: 700;
 }
@@ -551,12 +477,16 @@ h3 {
 
 .facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 48px);
-  margin-top: clamp(40px, 5vw, 64px);
+  gap: 0;
+  margin: 0;
   padding: 0;
   list-style: none;
   color: var(--dust);
+}
+
+.facts li {
+  padding: 20px 0 22px;
+  border-top: 1.5px solid var(--ink);
 }
 
 .facts strong {
@@ -566,10 +496,23 @@ h3 {
   font-weight: 700;
 }
 
-/* ---------- More time: a ledger ---------- */
+/* ---------- Library: the extras, as a ledger ---------- */
 
 .more {
-  padding-top: 0;
+  margin: clamp(56px, 7vw, 96px) 0 clamp(24px, 3vw, 36px);
+}
+
+.more h3 {
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.more p {
+  margin-top: 10px;
+  color: var(--dust);
 }
 
 .ledger {
@@ -596,21 +539,6 @@ h3 {
 }
 
 /* ---------- Library ---------- */
-
-.library-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 5vw, 80px);
-  align-items: center;
-}
-
-.library-grid .flow-head {
-  margin-bottom: 0;
-}
-
-.library-grid .flow-head h2 {
-  font-size: clamp(40px, 4.4vw, 64px);
-}
 
 .library-shot {
   margin: 0;
@@ -911,15 +839,13 @@ h3 {
   }
 
   .outcomes,
-  .tabs-compare,
-  .library-grid,
+  .quiet-grid,
   .privacy-cols,
   .next,
   .faq {
     grid-template-columns: 1fr;
   }
 
-  .facts,
   .ledger {
     grid-template-columns: 1fr 1fr;
   }
@@ -963,7 +889,6 @@ h3 {
     justify-content: center;
   }
 
-  .facts,
   .ledger {
     grid-template-columns: 1fr;
   }

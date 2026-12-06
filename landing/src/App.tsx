@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ComingNext, Faq, FinalCall, Footer } from './Closing';
 import { Demo } from './Demo';
-import { AfterReading, HowItWorks, Library, MoreTime, Privacy, Quiet } from './Flow';
+import { AfterReading, HowItWorks, Library, Privacy, Quiet } from './Flow';
 import { STORE_URL } from './site';
 import { useSiteMotion } from './motion';
 import { StillLife } from './StillLife';
@@ -51,7 +51,7 @@ export function App() {
           <div className="hero-copy">
             <h1 id="hero-title">
               <span className="line">You saved it.</span>
-              <span className="line line-two">Find it again.</span>
+              <span className="line">Find it again.</span>
             </h1>
             <p className="lede">
               ReFound brings a few forgotten bookmarks back to your new tab
@@ -67,7 +67,6 @@ export function App() {
         <HowItWorks />
         <AfterReading />
         <Quiet />
-        <MoreTime />
         <Library />
         <Privacy />
         <ComingNext />

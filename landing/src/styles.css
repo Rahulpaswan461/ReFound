@@ -220,30 +220,31 @@ a {
   background-size: calc(100% - 28px) 1.5px;
 }
 
-/* ---------- Hero: poster ---------- */
+/* ---------- Hero: headline over the product ---------- */
 
 .hero {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  align-items: center;
   max-width: 1360px;
   margin: 0 auto;
-  padding: clamp(24px, 4vw, 56px) var(--gutter) 0;
+  padding: clamp(32px, 5vw, 72px) var(--gutter) 0;
+  overflow-x: clip;
+  text-align: center;
 }
 
 .hero-copy {
   position: relative;
   z-index: 2;
-  padding-bottom: clamp(40px, 6vw, 96px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hero h1 {
   font-family: var(--poster);
   font-weight: 800;
   font-stretch: 78%;
-  font-size: clamp(64px, 8.2vw, 128px);
+  font-size: clamp(60px, 7.6vw, 116px);
   line-height: 0.9;
   letter-spacing: -0.018em;
 }
@@ -253,13 +254,9 @@ a {
   white-space: nowrap;
 }
 
-.hero h1 .line-two {
-  padding-left: 0.42em;
-}
-
 .lede {
-  max-width: 24em;
-  margin-top: clamp(24px, 2.6vw, 36px);
+  max-width: 30em;
+  margin-top: clamp(20px, 2.2vw, 30px);
   color: var(--dust);
   font-size: clamp(18px, 1.5vw, 21px);
   line-height: 1.45;
@@ -270,15 +267,16 @@ a {
 }
 
 /*
-  The still life. Sizes are in container units so the whole arrangement
-  scales as one object. The orange tab runs past the bottom of the hero
-  into the demo on purpose.
+  The product, large and straight, in a plain browser frame. The paper
+  bookmarks stand behind it and stick out of its top edge like tabs in a
+  book. Sizes are in container units so it all scales as one object.
 */
 .still {
   position: relative;
   container-type: inline-size;
-  aspect-ratio: 1 / 0.92;
-  margin-right: calc(var(--gutter) * -0.5);
+  max-width: 1120px;
+  margin: clamp(96px, 13.5vw, 196px) auto 0;
+  text-align: left;
 }
 
 .paper {
@@ -330,101 +328,105 @@ a {
   letter-spacing: -0.01em;
 }
 
+/* Behind the frame: only the part above its top edge shows. */
+.still .paper {
+  z-index: 0;
+  --fold: 3.4cqw;
+  --notch: 2.4cqw;
+  top: var(--rise);
+  width: var(--w);
+  height: 40cqw;
+  rotate: var(--tilt);
+  font-size: 1.45cqw;
+  filter: drop-shadow(0 0.6cqw 0.8cqw rgb(60 40 10 / 0.16));
+}
+
+/* Reads top-down here, so the words start in the part that shows. */
+.still .paper span {
+  top: calc(var(--fold) + 0.9cqw);
+  transform: translateX(-50%);
+}
+
 .still .paper-kraft {
   --fill: var(--kraft);
   --flap: var(--kraft-fold);
-  left: 47%;
-  top: -9%;
-  width: 25cqw;
-  height: 76cqw;
-  rotate: 7deg;
-  font-size: 3.2cqw;
+  --rise: -12.5cqw;
+  --w: 7.5cqw;
+  --tilt: -5deg;
+  left: 7%;
 }
 
 .still .paper-sage {
   --fill: var(--sage);
   --flap: var(--sage-fold);
-  --fold: 10cqw;
-  --notch: 7cqw;
-  left: 76%;
-  top: 13%;
-  width: 18cqw;
-  height: 56cqw;
-  rotate: 15deg;
-  font-size: 2.6cqw;
+  --rise: -10cqw;
+  --w: 6.5cqw;
+  --tilt: 4deg;
+  left: 16%;
 }
 
 .still .paper-cream {
   --fill: var(--cream);
   --flap: var(--cream-fold);
-  --fold: 9cqw;
-  --notch: 6cqw;
-  z-index: 2;
-  left: 1%;
-  top: 6%;
-  width: 15cqw;
-  height: 44cqw;
-  rotate: -11deg;
-  font-size: 2.4cqw;
+  --rise: -9.5cqw;
+  --w: 6.5cqw;
+  --tilt: -3deg;
+  left: 72%;
 }
 
 .still .paper-orange {
   --fill: var(--orange);
   --flap: var(--orange-fold);
-  --fold: 13cqw;
-  --notch: 10cqw;
-  z-index: 3;
-  left: 56%;
-  top: 40%;
-  width: 29cqw;
-  height: 70cqw;
-  rotate: -7deg;
-  font-size: 4.6cqw;
-  filter: drop-shadow(0 2.4cqw 2.6cqw rgb(120 40 0 / 0.28)) drop-shadow(0 0.3cqw 0.3cqw rgb(80 20 0 / 0.25));
+  --rise: -16.5cqw;
+  --w: 8.5cqw;
+  --tilt: 4deg;
+  left: 81%;
+  font-size: 1.7cqw;
 }
 
 .still .paper-orange span {
   font-family: var(--serif);
   font-weight: 400;
   font-stretch: 100%;
-  font-size: 1.25em;
   letter-spacing: 0;
 }
 
 .tile {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  left: 6%;
-  top: 25%;
-  width: 72cqw;
   overflow: hidden;
-  border-radius: 1.8cqw;
+  border-radius: clamp(10px, 1.2cqw, 16px);
   background: #fffdf8;
-  rotate: -4deg;
   box-shadow:
     0 0 0 1px rgb(60 40 10 / 0.12),
-    0 3cqw 6cqw -1cqw rgb(60 40 10 / 0.3);
+    0 2.4cqw 5cqw -1.6cqw rgb(60 40 10 / 0.34);
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .tile-bar {
   display: flex;
   align-items: center;
-  gap: 1cqw;
-  height: 5.4cqw;
-  padding: 0 2cqw;
+  gap: 0.7cqw;
+  height: clamp(26px, 3.4cqw, 40px);
+  padding: 0 1.4cqw;
 }
 
 .tile-bar i {
-  width: 1.3cqw;
-  height: 1.3cqw;
+  width: clamp(7px, 0.9cqw, 11px);
+  height: clamp(7px, 0.9cqw, 11px);
   border-radius: 50%;
   background: #d9d0bf;
 }
 
 .tile-tab {
-  margin-left: 2cqw;
+  margin-left: 1.4cqw;
   color: var(--dust);
-  font-size: 1.7cqw;
+  font-size: clamp(11px, 1.15cqw, 14px);
   font-weight: 600;
 }
 
@@ -831,19 +833,6 @@ a {
 /* ---------- Tablet and phone ---------- */
 
 @media (max-width: 960px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-copy {
-    padding-bottom: 32px;
-  }
-
-  .still {
-    width: min(100%, 620px);
-    margin: 9% auto 0;
-  }
-
   .demo-head {
     grid-template-columns: 1fr;
     align-items: start;
@@ -867,8 +856,13 @@ a {
     font-size: clamp(56px, 18.5vw, 92px);
   }
 
-  .hero h1 .line-two {
-    padding-left: 0.3em;
+  .still {
+    margin-top: 72px;
+  }
+
+  /* Too small to read on a phone: the tabs stay as colour. */
+  .still .paper span {
+    display: none;
   }
 
   .hero-copy .btn-large,
@@ -896,15 +890,6 @@ a {
   .still .paper:hover {
     translate: 0 -1.6cqw;
   }
-
-  .still .tile {
-    transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .still:hover .tile {
-    rotate: -3deg;
-    translate: 0 -0.6cqw;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -912,7 +897,6 @@ a {
   .nav,
   .nav-link,
   .still .paper,
-  .still .tile,
   .nt-actions button {
     transition: none;
   }
@@ -921,18 +905,9 @@ a {
     animation: none;
   }
 
-  .still .tile {
-    transition: none;
-  }
-
   .btn:hover,
-  .still .paper:hover,
-  .still:hover .tile {
+  .still .paper:hover {
     transform: none;
     translate: none;
-  }
-
-  .still:hover .tile {
-    rotate: -4deg;
   }
 }

@@ -31,24 +31,17 @@ export function useSiteMotion() {
 
 const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel);
 
-/* The headline rises in, the browser tile slides up and the paper bookmarks
-   drop onto the pile and settle at their angles. Plays once the fonts are in. */
+/* The headline rises in, the browser frame slides up and the paper bookmarks
+   rise out from behind it, one after another. Plays once the fonts are in. */
 function heroEntrance() {
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   tl.from('.hero h1 .line', { yPercent: 55, autoAlpha: 0, duration: 0.9, stagger: 0.12 })
     .from(['.hero .lede', '.hero-copy .btn'], { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.1 }, 0.35)
-    .from('.still .tile', { y: 80, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0.2)
+    .from('.still .tile', { y: 90, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0.25)
     .from(
       '.still .paper',
-      {
-        y: (i: number) => -180 - i * 40,
-        rotation: (i: number) => [12, -14, 16, -10][i % 4],
-        autoAlpha: 0,
-        duration: 1.15,
-        stagger: 0.11,
-        ease: 'back.out(1.15)',
-      },
-      0.45,
+      { yPercent: 38, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'back.out(1.6)' },
+      0.75,
     );
   fontsReady.then(() => tl.play());
 }
@@ -62,10 +55,11 @@ function scrollReveals() {
     '.step',
     '.followup',
     '.outcome',
-    '.tabs-compare figure',
+    '.quiet-grid figure',
     '.facts li',
-    '.ledger > *',
     '.library-shot',
+    '.more',
+    '.ledger > *',
     '.privacy-cols > *',
     '.next-art',
     '.next-copy',

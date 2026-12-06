@@ -32,7 +32,7 @@ function FolderIcon() {
   );
 }
 
-/* ---------- 1. How it works: four steps ---------- */
+/* ---------- 1. How it works: three steps ---------- */
 
 function StepFolders() {
   const rows: [string, boolean, boolean][] = [
@@ -55,29 +55,6 @@ function StepFolders() {
         ))}
       </ul>
       <p className="v-hint">Untick folders of sites you already visit every day.</p>
-    </div>
-  );
-}
-
-function StepPicks() {
-  return (
-    <div className="vignette v-picks" aria-hidden="true">
-      <div className="mini-card is-back two" />
-      <div className="mini-card is-back one" />
-      <div className="mini-card">
-        <p className="mc-label">Worth a second look</p>
-        <p className="mc-site">{HERO_BOOKMARK.site}</p>
-        <p className="mc-title"><span className="chip-orange">{HERO_BOOKMARK.title}</span></p>
-        <p className="mc-meta">{HERO_BOOKMARK.saved}, in {HERO_BOOKMARK.folder}.</p>
-        <p className="mc-count">
-          <span className="dots">
-            <i className="on" />
-            <i />
-            <i />
-          </span>
-          1 of 3
-        </p>
-      </div>
     </div>
   );
 }
@@ -128,13 +105,8 @@ export function HowItWorks() {
       art: <StepFolders />,
     },
     {
-      title: 'Open a new tab',
-      body: 'ReFound shows three picks a day, favouring bookmarks saved more than a week ago. You can change it to anywhere from one to five.',
-      art: <StepPicks />,
-    },
-    {
-      title: 'Decide what happens to it',
-      body: 'One click each. Nothing piles up: a pick you ignore simply makes room for another one tomorrow.',
+      title: 'Open a new tab and decide',
+      body: 'ReFound shows three picks a day (you can choose one to five), favouring bookmarks saved more than a week ago. One click each, and nothing piles up: a pick you ignore makes room for another tomorrow.',
       art: <StepDecide />,
     },
   ];
@@ -143,7 +115,7 @@ export function HowItWorks() {
     <section className="flow how" id="how-it-works" aria-labelledby="how-title">
       <div className="flow-head">
         <h2 id="how-title">How it works</h2>
-        <p>Four steps, and the last one repeats every day on its own.</p>
+        <p>Three steps, and the last one repeats every day on its own.</p>
       </div>
       <ol className="steps">
         {steps.map((s, i) => (
@@ -246,23 +218,7 @@ export function Quiet() {
         </p>
       </div>
 
-      <div className="tabs-compare">
-        <figure>
-          <figcaption>Your first new tab of the day</figcaption>
-          <div className="nt-mini" aria-hidden="true">
-            <p className="ntm-greet">Good morning.</p>
-            <div className="ntm-search" />
-            <div className="ntm-card">
-              <p className="mc-label">Worth a second look</p>
-              <p className="mc-title"><span className="chip-orange">{HERO_BOOKMARK.title}</span></p>
-              <p className="ntm-actions">
-                <span className="pill pill-solid">Read now</span>
-                <span>Remind later</span>
-                <span>Dismiss</span>
-              </p>
-            </div>
-          </div>
-        </figure>
+      <div className="quiet-grid">
         <figure>
           <figcaption>Every tab after you’ve acted on a pick</figcaption>
           <div className="nt-mini" aria-hidden="true">
@@ -286,105 +242,92 @@ export function Quiet() {
             </div>
           </div>
         </figure>
+        <ul className="facts">
+          <li>
+            <strong>One line, not a feed.</strong> The rest of today’s picks wait,
+            folded into a single line you can open.
+          </li>
+          <li>
+            <strong>Pause any day.</strong> One click hides picks until tomorrow.
+          </li>
+          <li>
+            <strong>A used slot stays empty.</strong> Acting on a pick never
+            pulls in a replacement, so the list never grows.
+          </li>
+        </ul>
       </div>
-
-      <ul className="facts">
-        <li>
-          <strong>One line, not a feed.</strong> The rest of today’s picks wait,
-          folded into a single line you can open.
-        </li>
-        <li>
-          <strong>Pause any day.</strong> One click hides picks until tomorrow.
-        </li>
-        <li>
-          <strong>A used slot stays empty.</strong> Acting on a pick never
-          pulls in a replacement, so the list never grows.
-        </li>
-      </ul>
     </section>
   );
 }
 
-/* ---------- 4. When you have time ---------- */
-
-export function MoreTime() {
-  return (
-    <section className="flow more" aria-labelledby="more-title">
-      <div className="flow-head">
-        <h2 id="more-title">On days you have more time</h2>
-        <p>Small extras for when three picks aren’t enough.</p>
-      </div>
-      <dl className="ledger">
-        <div>
-          <dt>Show me another</dt>
-          <dd>
-            Ask for one more pick, up to three extra a day. <Key>N</Key>
-          </dd>
-        </div>
-        <div>
-          <dt>One folder at a time</dt>
-          <dd>Take today’s picks from a single folder, like Reading or Videos.</dd>
-        </div>
-        <div>
-          <dt>Your oldest save, weekly</dt>
-          <dd>Once a week, the bookmark you’ve left unopened the longest.</dd>
-        </div>
-        <div>
-          <dt>A one-line recap</dt>
-          <dd>“Last week you revisited 4 saves.” Shown only when it’s true, never a zero.</dd>
-        </div>
-        <div>
-          <dt>Shortcuts for everything</dt>
-          <dd>
-            Search with <Key>/</Key>, see them all with <Key>?</Key>
-          </dd>
-        </div>
-        <div>
-          <dt>Your own backgrounds</dt>
-          <dd>Pick from ReFound’s photos and colours, or upload your own.</dd>
-        </div>
-      </dl>
-    </section>
-  );
-}
-
-/* ---------- 5. Library and search ---------- */
+/* ---------- 4. Library, search and the extras ---------- */
 
 export function Library() {
   return (
     <section className="flow library" aria-labelledby="library-title">
-      <div className="library-grid">
-        <div className="flow-head">
-          <h2 id="library-title">Everything you saved, findable</h2>
-          <p>
-            The new tab search box looks through your bookmarks as you type and
-            searches the web with your usual engine when you press Enter.
-          </p>
-          <p>
-            The Library shows every bookmark by folder and by what happened to
-            it: still to revisit, opened, snoozed, dismissed or done.
-          </p>
-        </div>
-        <figure className="library-shot">
-          <div className="frame-bar" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-          <img
-            src="./refound-library.png"
-            width="1280"
-            height="800"
-            loading="lazy"
-            alt="The ReFound Library: filters for To revisit, Opened, Snoozed, Dismissed and Done, a folder list, and bookmarks grouped by when they were saved."
-          />
-        </figure>
+      <div className="flow-head">
+        <h2 id="library-title">Everything you saved, findable</h2>
+        <p>
+          The new tab search box looks through your bookmarks as you type and
+          searches the web with your usual engine when you press Enter. The
+          Library shows every bookmark by folder and by what happened to it:
+          still to revisit, opened, snoozed, dismissed or done.
+        </p>
       </div>
+      <figure className="library-shot">
+        <div className="frame-bar" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <img
+          src="./refound-library.png"
+          width="2560"
+          height="1600"
+          loading="lazy"
+          alt="The ReFound Library: filters for To revisit, Opened, Snoozed, Dismissed and Done, a folder list, and bookmarks grouped by when they were saved."
+        />
+      </figure>
+
+      <div className="more">
+        <h3 id="more-title">On days you have more time</h3>
+        <p>Small extras for when three picks aren’t enough.</p>
+      </div>
+        <dl className="ledger">
+          <div>
+            <dt>Show me another</dt>
+            <dd>
+              Ask for one more pick, up to three extra a day. <Key>N</Key>
+            </dd>
+          </div>
+          <div>
+            <dt>One folder at a time</dt>
+            <dd>Take today’s picks from a single folder, like Reading or Videos.</dd>
+          </div>
+          <div>
+            <dt>Your oldest save, weekly</dt>
+            <dd>Once a week, the bookmark you’ve left unopened the longest.</dd>
+          </div>
+          <div>
+            <dt>A one-line recap</dt>
+            <dd>“Last week you revisited 4 saves.” Shown only when it’s true, never a zero.</dd>
+          </div>
+          <div>
+            <dt>Shortcuts for everything</dt>
+            <dd>
+              Search with <Key>/</Key>, see them all with <Key>?</Key>
+            </dd>
+          </div>
+          <div>
+            <dt>Your own backgrounds</dt>
+            <dd>Pick from ReFound’s photos and colours, or upload your own.</dd>
+          </div>
+        </dl>
     </section>
   );
 }
 
-/* ---------- 6. Privacy ---------- */
+/* ---------- 5. Privacy ---------- */
 
 export function Privacy() {
   return (

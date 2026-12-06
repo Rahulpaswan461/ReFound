@@ -1,7 +1,7 @@
 import { HERO_BOOKMARK } from './bookmark';
 
 /*
-  A still life of oversized paper bookmark tabs leaning on one browser tile.
+  The product in a browser frame, with paper bookmark tabs standing behind it.
   Every tab is plain HTML: a notched ribbon with a folded corner. Decorative,
   so it is hidden from assistive tech; the demo below tells the same story.
 */
@@ -22,7 +22,7 @@ export function StillLife() {
           <i />
           <span className="tile-tab">New Tab</span>
         </div>
-        <img src="./refound-newtab.png" alt="" width="1280" height="800" />
+        <img src="./refound-newtab.png" alt="" width="2560" height="1600" />
       </div>
 
       <div className="paper paper-cream">
