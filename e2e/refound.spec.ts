@@ -737,29 +737,21 @@ test.describe('0.2: finishing what you rediscover', () => {
 test.describe('early list', () => {
   test.skip(!WAITLIST_FORM, 'No form link set yet, so every early-list prompt is hidden.');
 
-  test('the new-tab line opens the form tagged as extension, then never comes back', async () => {
+  test('the new-tab line opens the form tagged as extension, says thanks, then never comes back', async () => {
     const page = await finishSetup();
     const line = page.locator('.waitlist-line');
-    await expect(line).toContainText('Coming soon: your X and Instagram saves, here too.');
-    const link = line.getByRole('link', { name: /Join the early list/ });
+    await expect(line).toContainText('Want your X and Instagram saves here too?');
+    const link = line.getByRole('link', { name: /Yes, I'd use this/ });
     expect(await link.getAttribute('href')).toContain('=extension');
     const [form] = await Promise.all([context.waitForEvent('page'), link.click()]);
     await form.close();
-    await expect(line).toHaveCount(0);
+    await expect(line).toContainText("You'll hear first when it's ready.");
+    await expect(line.getByRole('link')).toHaveCount(0);
     const again = await openTab();
     await expect(again.locator('.pick')).toBeVisible();
     await expect(again.locator('.waitlist-line')).toHaveCount(0);
 
     await again.goto(`chrome-extension://${extensionId}/newtab.html#/settings`);
     await expect(again.getByRole('region', { name: 'Coming soon' })).toContainText('Your X and Instagram saves');
-  });
-
-  test('closing the line also hides it for good', async () => {
-    const page = await finishSetup();
-    await page.locator('.waitlist-line').getByRole('button', { name: 'Not interested' }).click();
-    await expect(page.locator('.waitlist-line')).toHaveCount(0);
-    await page.reload();
-    await expect(page.locator('.pick')).toBeVisible();
-    await expect(page.locator('.waitlist-line')).toHaveCount(0);
   });
 });

@@ -187,15 +187,25 @@ kbd { padding: 1px 8px; border: 1px solid var(--line-strong); border-radius: 6px
 .shortcuts-card dd { color: var(--soft); }
 .shortcuts-card kbd { min-width: 24px; padding: 1px 6px; text-align: center; }
 
-.recap, .waitlist-line { flex: none; display: flex; align-items: center; gap: 10px; width: min(680px, 100%); margin-top: 12px; padding: 5px 5px 5px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--glass); backdrop-filter: var(--blur); color: var(--text); font-size: 14px; animation: arrive .25s ease; }
-.recap > svg, .waitlist-line > svg { flex: none; color: var(--accent-text); }
-.recap span, .waitlist-line span { flex: 1; }
-.waitlist-line { color: var(--soft); }
-.waitlist-line a { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s; }
-.waitlist-line a:hover { background: var(--hover); }
+.recap { flex: none; display: flex; align-items: center; gap: 10px; width: min(680px, 100%); margin-top: 12px; padding: 5px 5px 5px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--glass); backdrop-filter: var(--blur); color: var(--text); font-size: 14px; animation: arrive .25s ease; }
+.recap > svg { flex: none; color: var(--accent-text); }
+.recap span { flex: 1; }
+
+/* Early list (waitlist): the new-tab question and the Settings preview.
+   One plain question under today's picks, answered in one tap.
+   Compact on purpose: it must fit under the picks on a 1366x768 laptop without scrolling. */
+.waitlist-line { flex: none; display: flex; align-items: center; gap: 12px 20px; width: min(680px, 100%); margin-top: 12px; padding: 12px 14px 12px 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); backdrop-filter: var(--blur); box-shadow: inset 0 1px 0 var(--sheen), var(--depth); color: var(--text); animation: arrive .25s ease; }
+.waitlist-text { flex: 1; min-width: 0; }
+.waitlist-label { color: var(--accent-text); font-weight: 600; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+.waitlist-line h2 { margin: 1px 0 1px; font: 400 21px/1.2 var(--display); text-wrap: balance; }
+.waitlist-note { color: var(--soft); font-size: 13px; }
+.waitlist-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.waitlist-actions .ghost { min-height: 38px; padding: 0 14px; text-decoration: none; }
+.waitlist-actions .outline { border-color: var(--accent-text); color: var(--accent-text); font-weight: 600; }
+.waitlist-actions .outline:hover { color: var(--accent-text); }
 
 /* Settings: a quiet preview, not an ad. */
-.preview-card { margin-top: 8px; padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(135deg, rgb(240 199 120 / .1), transparent 60%), var(--fill); }
+.preview-card { margin-top: 8px; padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--fill); }
 .preview-card .eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
 .preview-card h2 { margin: 6px 0 6px; font: 400 26px/1.15 var(--display); }
 .preview-card p:not(.eyebrow) { color: var(--soft); font-size: 13.5px; }
@@ -350,7 +360,7 @@ li:hover > .item-actions, li:focus-within > .item-actions { opacity: 1; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes slide { from { transform: translateX(24px); opacity: 0; } }
 
-@media (max-height: 760px) {
+@media (max-height: 840px) {
   .today { padding-top: 76px; }
   .greeting h1 { margin-bottom: 12px; font-size: 44px; }
   .recent { display: none; }
@@ -377,9 +387,8 @@ li:hover > .item-actions, li:focus-within > .item-actions { opacity: 1; }
   .section-head h2 { display: none; }
 }
 @media (max-width: 520px) {
-  .waitlist-line { display: grid; grid-template-columns: auto 1fr auto; row-gap: 2px; padding: 10px 6px 8px 14px; }
-  .waitlist-line a { grid-column: 2; grid-row: 2; justify-self: start; margin-left: -10px; }
-  .waitlist-line .icon-button { grid-column: 3; grid-row: 1; }
+  .waitlist-line { flex-wrap: wrap; padding: 12px 14px 12px 18px; }
+  .waitlist-actions { width: 100%; }
   .pick-actions .label { display: none; }
   .pick-actions .ghost:has(.label) { padding: 0 10px; }
 }
@@ -390,3 +399,11 @@ li:hover > .item-actions, li:focus-within > .item-actions { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 0.2.1: the one-time review line on the new tab, and the Keep-it note on the welcome screen. */
+.review-line { flex-wrap: wrap; }
+.review-line a { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9px; color: var(--accent-text); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s; }
+.review-line a:hover { background: var(--hover); }
+.welcome .keep-it { margin-top: 14px; padding: 10px 0 0; border-top: 1px solid var(--line); color: var(--soft); font-size: 13.5px; }
+.welcome .keep-it strong { color: var(--text); font-weight: 600; }
+.setting .confirm a { text-decoration: none; }

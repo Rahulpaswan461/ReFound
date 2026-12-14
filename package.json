@@ -1,14 +1,14 @@
 {
   "name": "refound",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc --noEmit",
-    "package": "npm run build && rm -rf release && mkdir release && cd dist && zip -qr ../release/refound-$npm_package_version.zip .",
+    "package": "npm run build && rm -rf release && mkdir release && cd dist && zip -qr ../release/refound-$npm_package_version.zip . -x '*.DS_Store'",
     "store:screens": "npm run build && node scripts/screens.mjs store/screenshots 1280x800",
     "landing:dev": "vite --config landing/vite.config.ts",
     "landing:build": "vite build --config landing/vite.config.ts",

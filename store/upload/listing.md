@@ -7,9 +7,13 @@ Rediscover the bookmarks you saved and forgot, every time you open a new tab.
 Productivity (Tools / Workflow)
 
 ## Detailed description
-You save great things and never go back to them. ReFound quietly brings them back.
+You've saved hundreds of links you never opened again. ReFound puts three of them on your new tab each day, the ones you've most likely forgotten.
 
-Every day, ReFound picks a few bookmarks you've probably forgotten and shows them on your new tab page. Read one now, remind yourself later, or dismiss it. After reading, keep it for later or mark it done. There's nothing new to learn: keep bookmarking the way you always have.
+When Chrome asks whether to keep the new tab page, choose "Keep it". Otherwise Chrome turns ReFound off.
+
+No account, no server, no tracking. Your bookmarks stay on your device, and ReFound never deletes them.
+
+Read one now, remind yourself later, or dismiss it. After reading, keep it for later or mark it done. There's nothing new to learn: keep bookmarking the way you always have.
 
 - A few picks a day, never a to-do list
 - Once you've acted on a pick, later tabs show the rest on one quiet line, and you can pause any day

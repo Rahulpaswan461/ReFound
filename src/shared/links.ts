@@ -26,3 +26,13 @@ export function waitlistLink(
   }
   return url.toString();
 }
+
+/**
+ * A one-question Google Form ("Why did you remove ReFound?"), opened by Chrome after an
+ * uninstall. Empty means Chrome opens nothing.
+ */
+export const UNINSTALL_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeDssAziYyJYmH4On77kdSRQnfYFHfOe0ekOur6mMu4Xe2EeQ/viewform';
+/** A one-field Google Form ("What would make ReFound better?"). Empty hides the Settings link. */
+export const FEEDBACK_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSd7IAu0A8Mbplal1xZcDKtk-25BKYvLPBi8oENLV71-NXtHxQ/viewform';
+/** Where the one-time review line and Settings send people to rate ReFound. */
+export const REVIEW_URL = `${STORE_URL}/reviews`;

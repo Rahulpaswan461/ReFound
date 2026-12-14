@@ -42,6 +42,10 @@ export function Welcome() {
         <h2>Which folders should it pick from?</h2>
         <FolderPicker excluded={excluded} onChange={setExcluded} />
         <p className="hint">Untick folders of sites you already visit every day.</p>
+        <p className="keep-it" role="note">
+          When you open a new tab, Chrome will ask if you want to keep this page. Choose <strong>Keep it</strong>,
+          or Chrome turns ReFound off.
+        </p>
         {error && <p className="hint" role="alert">ReFound couldn't read your bookmarks. Try again.</p>}
         <button type="button" className="primary" onClick={finish}>
           Start using ReFound <ArrowRight size={17} aria-hidden="true" />

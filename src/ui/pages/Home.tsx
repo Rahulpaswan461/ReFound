@@ -6,6 +6,7 @@ import {
 } from '../../core/daily';
 import { ageInDays, savedAgo } from '../../shared/time';
 import type { BookmarkRow } from '../../shared/types';
+import { reviewDue } from '../../core/stats';
 import { db } from '../../store/db';
 import { fullReconcile } from '../../sync/chromeSync';
 import { displayDomain } from '../../sync/normalize';
@@ -14,6 +15,7 @@ import { FollowUp } from '../components/FollowUp';
 import { shortcutBlocked } from '../components/keys';
 import { Shortcuts } from '../components/Shortcuts';
 import { SnoozeMenu } from '../components/SnoozeMenu';
+import { ReviewLine } from '../components/ReviewLine';
 import { WaitlistLine } from '../components/Waitlist';
 import { WeeklyLine } from '../components/WeeklyLine';
 import { announce, faviconUrl, subscribe, useSettings, useToast } from '../useApp';
@@ -177,6 +179,7 @@ export function Home() {
   const [folderId, setFolderId] = useState<string>();
   const [followUp, setFollowUp] = useState<PickView | null>(null);
   const [recap, setRecap] = useState<WeeklyRecap | null>(null);
+  const [reviewReady, setReviewReady] = useState(false);
   const [exhausted, setExhausted] = useState<Exhausted>(null);
   const decided = useRef(false);
   const jumpToLast = useRef(false);
@@ -187,6 +190,7 @@ export function Home() {
       const all = await db.bookmarks.toArray();
       setRows(all);
       setRecap(await weeklyRecap().catch(() => null));
+      setReviewReady(await reviewDue().catch(() => false));
       if (!today) {
         setFollowUp(null);
         return setView({ kind: 'off' });
@@ -238,6 +242,7 @@ export function Home() {
   }, [load]);
 
   const picks = view.kind === 'picks' ? view.picks : [];
+  const showReview = reviewReady && !settings.reviewSeen;
   const current = Math.min(index, Math.max(0, picks.length - 1));
   const pick = picks[current];
 
@@ -383,7 +388,9 @@ export function Home() {
 
       {recap && view.kind !== 'loading' && <WeeklyLine recap={recap} onClose={() => setRecap(null)} />}
       {/* One note at a time: the early-list line waits while the weekly line is up. */}
-      {!recap && view.kind !== 'loading' && view.kind !== 'failed' && <WaitlistLine />}
+      {/* The review line, shown once, goes before the early list. */}
+      {!recap && showReview && view.kind !== 'loading' && view.kind !== 'failed' && <ReviewLine />}
+      {!recap && !showReview && view.kind !== 'loading' && view.kind !== 'failed' && <WaitlistLine />}
 
       {view.kind !== 'loading' && view.kind !== 'paused' && !quiet && recent.length > 0 && (
         <section className="recent" aria-label="Recently saved">

@@ -88,6 +88,8 @@ export interface Settings {
   weeklySeen?: string;
   /** The early-list line on the new tab was clicked or closed, so it never shows again. */
   waitlistSeen?: boolean;
+  /** The one-time "leave a review" line was clicked or closed, so it never shows again. */
+  reviewSeen?: boolean;
 }
 
 export interface FolderNode {

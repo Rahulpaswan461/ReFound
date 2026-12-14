@@ -1,7 +1,8 @@
 import { type ChangeEvent, useEffect, useState } from 'react';
-import { ImagePlus, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, ImagePlus, Trash2, X } from 'lucide-react';
 import { clearReFoundData } from '../../core/actions';
 import { getStats, type Stats } from '../../core/stats';
+import { FEEDBACK_FORM, REVIEW_URL } from '../../shared/links';
 import type { Settings, SnoozeOption } from '../../shared/types';
 import { db } from '../../store/db';
 import { DEFAULT_SETTINGS, saveSettings } from '../../store/settings';
@@ -256,6 +257,22 @@ export function SettingsPanel() {
                 <p className="hint">These stay on this device. Opening a link doesn't mean it was read.</p>
               </>
             )}
+            <div className="setting column">
+              <div>
+                <h2>Help shape ReFound</h2>
+                <p>ReFound is built by one person. A review or a line of feedback decides what gets fixed next.</p>
+              </div>
+              <div className="confirm">
+                <a className="ghost outline" href={REVIEW_URL} target="_blank" rel="noopener noreferrer">
+                  Leave a review <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                {FEEDBACK_FORM && (
+                  <a className="ghost outline" href={FEEDBACK_FORM} target="_blank" rel="noopener noreferrer">
+                    Send feedback <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
             <div className="setting column">
               <div>
                 <h2>Clear ReFound data</h2>

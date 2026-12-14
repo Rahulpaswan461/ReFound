@@ -1,3 +1,4 @@
+import { UNINSTALL_FORM } from './shared/links';
 import { fullReconcile } from './sync/chromeSync';
 
 let importing = false;
@@ -14,6 +15,9 @@ function scheduleSync(): void {
   clearTimeout(timer);
   timer = setTimeout(sync, 300);
 }
+
+// After an uninstall, Chrome opens a one-question form asking why. Nothing is sent from here.
+if (UNINSTALL_FORM) void chrome.runtime.setUninstallURL(UNINSTALL_FORM).catch(() => undefined);
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   sync();
