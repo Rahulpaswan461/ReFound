@@ -827,6 +827,43 @@ h3 {
   text-underline-offset: 4px;
 }
 
+/* Launch badges: a quiet row under the footer, outside the React root (see index.html). */
+.featured {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 36px;
+}
+
+.featured p {
+  color: var(--dust);
+  font-size: 13px;
+}
+
+.featured-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.featured-badges a {
+  display: block;
+  border-radius: 10px;
+  transition: opacity 0.15s ease;
+}
+
+.featured-badges a:hover {
+  opacity: 0.85;
+}
+
+.featured-badges img {
+  display: block;
+  width: auto;
+  height: 54px;
+}
+
 /* ---------- Tablet ---------- */
 
 @media (max-width: 960px) {
@@ -906,6 +943,12 @@ h3 {
   .footer {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .featured {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 }
 
