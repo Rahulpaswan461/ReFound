@@ -1,5 +1,8 @@
 # Chrome Web Store listing text
 
+## Name (from the manifest)
+ReFound: Forgotten Bookmarks on Your New Tab
+
 ## Short description (from the manifest)
 Rediscover the bookmarks you saved and forgot, every time you open a new tab.
 

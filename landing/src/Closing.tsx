@@ -5,6 +5,8 @@ import { PRIVACY_URL, STORE_URL } from './site';
 
 // ?ref=x or ?ref=linkedin on a shared link tags sign-ups with where they came from.
 function source(): WaitlistSource {
+  // No address to read while the build writes the page's HTML.
+  if (typeof window === 'undefined') return 'site';
   const ref = new URLSearchParams(window.location.search).get('ref');
   return ref === 'x' || ref === 'linkedin' ? ref : 'site';
 }

@@ -10,7 +10,8 @@ const FONTS = [
   '400 1em "DM Sans Variable"',
 ];
 
-export const fontsReady: Promise<void> = Promise.race([
+// The build also runs this file in Node to write the page's HTML; there are no fonts to wait for there.
+export const fontsReady: Promise<void> = typeof document === 'undefined' ? Promise.resolve() : Promise.race([
   Promise.allSettled(FONTS.map((f) => document.fonts.load(f))),
   new Promise((resolve) => setTimeout(resolve, 1200)),
 ]).then(() => {

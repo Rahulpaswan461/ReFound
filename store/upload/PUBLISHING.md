@@ -1,17 +1,17 @@
 # Publishing ReFound on the Chrome Web Store
 
-## Updating to 0.2.1 (ReFound is already live)
+## Updating to 0.2.2 (ReFound is already live)
 
-1. In the developer dashboard, open ReFound → **Package** → **Upload new package**, and choose `refound-0.2.1.zip` from this folder.
-2. **Store Listing**: replace the "Detailed description" with the new one in `listing.md` (it now opens with the "Keep it" tip). Screenshots and promo tiles stay as they are.
-3. **Privacy**: no changes. No new permissions, and nothing leaves the device; the new links (feedback, review, uninstall survey, early list) only open web pages.
-4. Click **Submit for review**. Existing users update without a new warning.
+1. In the developer dashboard, open ReFound → **Package** → **Upload new package**, and choose `refound-0.2.2.zip` from this folder.
+2. **Store Listing**: check the name now reads "ReFound: Forgotten Bookmarks on Your New Tab". It comes from the package, so there is nothing to type.
+3. **Privacy**: no changes. No new permissions.
+4. Click **Submit for review**.
 
 Everything to upload is in this folder.
 
 | File | Where it goes |
 |---|---|
-| `refound-0.2.1.zip` | Package upload |
+| `refound-0.2.2.zip` | Package upload |
 | `store-icon-128.png` | Store Listing: store icon |
 | `screenshots/1-today.png` to `5-settings-background.png` (1280×800) | Store Listing: screenshots (replace the old ones) |
 | `promo-small-440x280.png` | Store Listing: small promo tile |
@@ -28,7 +28,7 @@ Everything to upload is in this folder.
 
 1. Go to https://chrome.google.com/webstore/devconsole and sign in. Use an email you check often; it can't be changed later.
 2. First time only: accept the developer agreement and pay the one-time registration fee.
-3. Click **Add new item** and upload `refound-0.2.1.zip`.
+3. Click **Add new item** and upload `refound-0.2.2.zip`.
 4. **Store Listing** tab:
    - Description: paste the "Detailed description" from `listing.md`.
    - Category: Productivity (Tools / Workflow).

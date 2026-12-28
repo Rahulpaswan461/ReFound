@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer, defineConfig, type Plugin } from 'vite';
 
 // Where GitHub Pages serves the site: https://rahulpaswan461.github.io/ReFound/
 const SITE_PATH = '/ReFound/';
@@ -46,12 +48,50 @@ function sitePages(): Plugin {
   };
 }
 
+/*
+  Writes the landing page's content into the built index.html, so search
+  engines, link checkers and AI tools can read it without running JavaScript.
+  In the browser, React then renders the same content over it.
+*/
+function pageText(): Plugin {
+  const slot = '<div id="root"></div>';
+  return {
+    name: 'page-text',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      async handler(html, ctx) {
+        if (ctx.path !== '/index.html') return html;
+        if (!html.includes(slot)) throw new Error(`index.html must contain ${slot}`);
+        const server = await createServer({
+          configFile: false,
+          root,
+          plugins: [react()],
+          // Its own cache, so a build never disturbs a running landing:dev.
+          cacheDir: 'node_modules/.vite-page-text',
+          appType: 'custom',
+          server: { middlewareMode: true, ws: false },
+          optimizeDeps: { noDiscovery: true },
+          ssr: { noExternal: ['gsap', '@gsap/react'] },
+        });
+        try {
+          const { App } = await server.ssrLoadModule('/src/App.tsx');
+          const body = renderToStaticMarkup(createElement(App));
+          return html.replace(slot, () => `<div id="root">${body}</div>`);
+        } finally {
+          await server.close();
+        }
+      },
+    },
+  };
+}
+
 // Marketing site: the landing page, the privacy policy and the 404 page.
 // Separate from the extension build in the repo root.
 const root = fileURLToPath(new URL('.', import.meta.url));
 export default defineConfig({
   root,
-  plugins: [react(), sitePages()],
+  plugins: [react(), pageText(), sitePages()],
   base: './',
   server: { port: 5180, strictPort: true },
   preview: { port: 5180, strictPort: true },
